@@ -1,0 +1,64 @@
+﻿{% extends 'admin/base.html' %}
+
+{% block title %}Kích hoạt / Đóng đợt{% endblock %}
+{% block page_title %}Kích hoạt / Đóng đợt{% endblock %}
+{% block breadcrumb %}Kích hoạt / Đóng đợt{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Mở hoặc đóng đăng ký theo từng đợt thực tập</h3>
+    </div>
+    <div class="card-body table-responsive p-0">
+        <table class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>Mã đợt</th>
+                    <th>Tên đợt</th>
+                    <th>Thời gian đăng ký</th>
+                    <th>Thời gian thực tập</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for period in periods %}
+                <tr>
+                    <td>{{ period.period_id }}</td>
+                    <td>{{ period.period_name }}</td>
+                    <td>{{ period.reg_start_display }} - {{ period.reg_end_display }}</td>
+                    <td>{{ period.intern_start_display }} - {{ period.intern_end_display }}</td>
+                    <td>
+                        <span class="badge badge-{{ 'success' if period.is_active else 'secondary' }}">
+                            {{ 'Đang mở' if period.is_active else 'Đã đóng' }}
+                        </span>
+                    </td>
+                    <td>
+                        <form method="POST" action="{{ url_for('admin_bp.update_period_status') }}" class="d-inline">
+                            <input type="hidden" name="period_id" value="{{ period.period_id }}">
+                            <input type="hidden" name="period_name" value="{{ period.period_name }}">
+                            <input type="hidden" name="semester" value="{{ period.semester }}">
+                            <input type="hidden" name="academic_year" value="{{ period.academic_year }}">
+                            <input type="hidden" name="registration_start_date" value="{{ period.registration_start_date }}">
+                            <input type="hidden" name="registration_end_date" value="{{ period.registration_end_date }}">
+                            <input type="hidden" name="internship_start_date" value="{{ period.internship_start_date }}">
+                            <input type="hidden" name="internship_end_date" value="{{ period.internship_end_date }}">
+                            <input type="hidden" name="description" value="{{ period.description or '' }}">
+                            <input type="hidden" name="is_active" value="{{ 0 if period.is_active else 1 }}">
+                            <button class="btn btn-{{ 'warning' if period.is_active else 'success' }} btn-sm" type="submit">
+                                <i class="fas fa-{{ 'lock' if period.is_active else 'lock-open' }}"></i>
+                                {{ 'Đóng đợt' if period.is_active else 'Kích hoạt' }}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted">Chưa có đợt thực tập nào.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

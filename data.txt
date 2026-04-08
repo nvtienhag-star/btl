@@ -1,0 +1,135 @@
+-- =====================================================
+-- DỮ LIỆU MẪU CHO HỆ THỐNG QUẢN LÝ THỰC TẬP
+-- =====================================================
+
+USE internship_management;
+
+-- =====================================================
+-- 1. Dữ liệu Admin
+-- =====================================================
+INSERT INTO Admin (admin_id, admin_name, password) VALUES
+('ADMIN01', 'Nguyễn Văn Quản trị', '123'),
+('ADMIN02', 'Trần Thị Điều hành', '123');
+
+-- =====================================================
+-- 2. Dữ liệu Giảng viên
+-- =====================================================
+INSERT INTO Lecturer (lecturer_id, lecturer_name, lecturer_email, lecturer_phone, lecturer_faculty, password) VALUES
+('GV01', 'TS. Nguyễn Văn An', 'nguyenvanan@univ.edu', '0909123456', 'Khoa An toàn thông tin', '123'),
+('GV02', 'ThS. Trần Thị Bình', 'tranthibinh@univ.edu', '0909123457', 'Khoa An toàn thông tin', '123'),
+('GV03', 'TS. Lê Văn Cường', 'levancuong@univ.edu', '0909123458', 'Khoa An toàn thông tin', '123'),
+('GV04', 'PGS. Phạm Thị Dung', 'phamthidung@univ.edu', '0909123459', 'Khoa An toàn thông tin', '123'),
+('GV05', 'ThS. Hoàng Văn Em', 'hoangvanem@univ.edu', '0909123460', 'Khoa An toàn thông tin', '123');
+
+-- =====================================================
+-- 3. Dữ liệu Doanh nghiệp
+-- =====================================================
+INSERT INTO Company (company_id, company_name, company_email, company_phone, company_address, representative_name, field_of_activity, status, password) VALUES
+('CTY01', 'Công ty Công nghệ Bảo mật An Toàn', 'contact@securitytech.vn', '0281234567', '123 Nguyễn Trãi, Quận 1, TP.HCM', 'Nguyễn Văn Bảo', 'An toàn thông tin', 'active', '123'),
+('CTY02', 'Tập đoàn An ninh mạng Việt Nam', 'info@vncybersecurity.com', '0287654321', '456 Lê Lợi, Quận 3, TP.HCM', 'Trần Thị An', 'An ninh mạng', 'active', '123'),
+('CTY03', 'Công ty Giải pháp Số Thông minh', 'hr@smartsolutions.com', '0289876543', '789 Nguyễn Huệ, Quận 1, TP.HCM', 'Lê Văn Thông', 'Phần mềm bảo mật', 'active', '123'),
+('CTY04', 'Tập đoàn Công nghệ FPT', 'fpt@fpt.com.vn', '0241234567', 'FPT Building, Hà Nội', 'Nguyễn Văn A', 'Công nghệ thông tin', 'active', '123'),
+('CTY05', 'Công ty Bảo mật BKAV', 'bkav@bkav.com', '0247654321', 'Hà Nội', 'Nguyễn Tử Quảng', 'An ninh mạng', 'active', '123');
+
+-- =====================================================
+-- 4. Dữ liệu Sinh viên
+-- =====================================================
+INSERT INTO Student (student_id, student_name, student_email, student_phone, student_gender, student_bd, student_address, class_name, cpa, password) VALUES
+('SV001', 'Nguyễn Văn An', 'an.nguyen@stu.edu', '0901111111', 'Nam', '2001-01-15', 'Hà Nội', 'ATTT-K43', 3.50, '123'),
+('SV002', 'Trần Thị Bình', 'binh.tran@stu.edu', '0902222222', 'Nu', '2001-03-20', 'Hải Phòng', 'ATTT-K43', 3.20, '123'),
+('SV003', 'Lê Văn Cường', 'cuong.le@stu.edu', '0903333333', 'Nam', '2001-06-18', 'Nam Định', 'ATTT-K43', 2.90, '123'),
+('SV004', 'Phạm Thị Dung', 'dung.pham@stu.edu', '0904444444', 'Nu', '2001-08-25', 'Hà Nội', 'ATTT-K43', 3.70, '123'),
+('SV005', 'Hoàng Văn Em', 'em.hoang@stu.edu', '0905555555', 'Nam', '2001-02-11', 'Thái Bình', 'ATTT-K44', 2.80, '123'),
+('SV006', 'Đỗ Thị Phương', 'phuong.do@stu.edu', '0906666666', 'Nu', '2001-09-09', 'Hà Nội', 'ATTT-K44', 3.10, '123'),
+('SV007', 'Nguyễn Văn Giang', 'giang.nguyen@stu.edu', '0907777777', 'Nam', '2001-10-05', 'Hải Dương', 'ATTT-K44', 3.00, '123'),
+('SV008', 'Phạm Thị Hà', 'ha.pham@stu.edu', '0908888888', 'Nu', '2001-12-12', 'Hà Nội', 'ATTT-K44', 3.40, '123'),
+('SV009', 'Trần Văn Ích', 'ich.tran@stu.edu', '0909999999', 'Nam', '2001-05-01', 'Ninh Bình', 'ATTT-K45', 2.70, '123'),
+('SV010', 'Lê Thị Kim', 'kim.le@stu.edu', '0910000000', 'Nu', '2001-07-22', 'Hà Nội', 'ATTT-K45', 3.20, '123');
+
+-- =====================================================
+-- 5. Dữ liệu Đợt thực tập
+-- =====================================================
+INSERT INTO Internship_Period (period_id, period_name, semester, academic_year, registration_start_date, registration_end_date, internship_start_date, internship_end_date, description, is_active) VALUES
+('DT01', 'Đợt 1 - Học kỳ 1 (2025-2026)', 'Học kỳ 1', '2025-2026', '2025-09-01', '2025-09-30', '2026-01-01', '2026-04-30', 'Đợt thực tập dành cho sinh viên năm 4', FALSE),
+('DT02', 'Đợt 2 - Học kỳ 2 (2025-2026)', 'Học kỳ 2', '2025-2026', '2026-04-01', '2026-04-30', '2026-06-01', '2026-09-30', 'Đợt thực tập dành cho sinh viên năm 4', TRUE);
+
+-- =====================================================
+-- 6. Dữ liệu Vị trí thực tập
+-- =====================================================
+INSERT INTO Internship_Position (position_id, period_id, company_id, lecturer_id, position_title, description, requirements, max_students, current_students, location, status) VALUES
+('VT01', 'DT01', 'CTY01', 'GV01', 'Thực tập sinh An toàn thông tin', 'Kiểm tra bảo mật, phân tích lỗ hổng hệ thống', 'Kiến thức về mạng, lập trình Python, hiểu biết về OWASP', 3, 2, '123 Nguyễn Trãi, Quận 1, TP.HCM', 'approved'),
+('VT02', 'DT01', 'CTY02', 'GV02', 'Chuyên viên phân tích bảo mật', 'Phân tích mã độc, giám sát an ninh mạng', 'Hiểu biết về mã độc, kỹ năng phân tích log', 2, 1, '456 Lê Lợi, Quận 3, TP.HCM', 'approved'),
+('VT03', 'DT01', 'CTY01', 'GV01', 'Lập trình viên Python', 'Phát triển công cụ bảo mật', 'Thành thạo Python, SQL, kiến thức về bảo mật web', 2, 0, '123 Nguyễn Trãi, Quận 1, TP.HCM', 'pending'),
+('VT04', 'DT02', 'CTY04', 'GV03', 'Thực tập sinh an ninh mạng', 'Hỗ trợ đội ngũ SOC, phân tích cảnh báo', 'Kiến thức về mạng cơ bản', 5, 1, 'FPT Building, Hà Nội', 'approved'),
+('VT05', 'DT02', 'CTY05', 'GV04', 'Kiểm thử bảo mật', 'Kiểm thử xâm nhập ứng dụng web', 'Hiểu biết về OWASP Top 10, lập trình cơ bản', 3, 1, 'Hà Nội', 'approved'),
+('VT06', 'DT01', 'CTY03', 'GV05', 'Thực tập sinh phát triển ứng dụng an toàn', 'Phát triển ứng dụng với tiêu chuẩn bảo mật', 'Kiến thức về lập trình web, bảo mật ứng dụng', 2, 0, '789 Nguyễn Huệ, Quận 1, TP.HCM', 'pending');
+
+-- =====================================================
+-- 7. Dữ liệu Đăng ký thực tập (Cập nhật ngày tháng theo năm học 2025-2026)
+-- =====================================================
+INSERT INTO Internship_Registration (student_id, position_id, register_date, notes, status) VALUES
+-- Đợt DT01 (đã kết thúc)
+('SV001', 'VT01', '2025-09-10 09:00:00', 'Sinh viên có GPA cao, mong muốn học hỏi về bảo mật', 'approved'),
+('SV002', 'VT01', '2025-09-12 10:30:00', NULL, 'pending'),
+('SV003', 'VT02', '2025-09-11 14:15:00', 'Có kinh nghiệm phân tích log', 'approved'),
+('SV004', 'VT02', '2025-09-13 08:45:00', NULL, 'rejected'),
+('SV009', 'VT01', '2025-09-14 08:00:00', NULL, 'approved'),
+-- Đợt DT02 (đang mở - tháng 4/2026)
+('SV005', 'VT04', '2026-04-10 11:00:00', NULL, 'approved'),
+('SV006', 'VT04', '2026-04-12 09:30:00', NULL, 'pending'),
+('SV007', 'VT05', '2026-04-11 16:20:00', NULL, 'approved'),
+('SV008', 'VT05', '2026-04-13 13:45:00', NULL, 'pending'),
+('SV010', 'VT05', '2026-04-14 10:00:00', NULL, 'pending');
+
+-- =====================================================
+-- 8. Dữ liệu Kết quả thực tập (Cập nhật ngày tháng)
+-- =====================================================
+INSERT INTO Internship_Result (student_id, position_id, lecturer_score, company_score, lecturer_feedback, company_feedback) VALUES
+('SV001', 'VT01', 8.5, 9.0, 'Sinh viên hoàn thành tốt, có tinh thần học hỏi', 'Làm việc chăm chỉ, đóng góp tích cực'),
+('SV003', 'VT02', 7.5, 8.0, 'Kiến thức nền tảng tốt', 'Cần cải thiện kỹ năng phân tích'),
+('SV005', 'VT04', NULL, NULL, NULL, NULL),
+('SV007', 'VT05', NULL, NULL, NULL, NULL);
+
+-- =====================================================
+-- 9. Dữ liệu Xác nhận của doanh nghiệp (Cập nhật ngày tháng)
+-- =====================================================
+INSERT INTO Company_Confirmation (student_id, position_id, is_accepted, confirmed_date, notes) VALUES
+('SV001', 'VT01', TRUE, '2025-09-20 14:00:00', 'Xác nhận tiếp nhận sinh viên'),
+('SV003', 'VT02', TRUE, '2025-09-19 10:30:00', 'Chào đón sinh viên đến thực tập'),
+('SV005', 'VT04', TRUE, '2026-04-15 09:00:00', 'Đã xác nhận'),
+('SV007', 'VT05', TRUE, '2026-04-15 16:00:00', 'Chờ sinh viên đến nhận việc');
+
+-- =====================================================
+-- 10. Dữ liệu Báo cáo thực tập (Cập nhật ngày tháng)
+-- =====================================================
+INSERT INTO Internship_Report (student_id, position_id, report_type, report_week, title, content, submitted_date, status) VALUES
+('SV001', 'VT01', 'weekly', 1, 'Báo cáo tuần 1 - Làm quen môi trường', 'Đã được giới thiệu về công ty và các dự án đang triển khai', '2026-01-08 16:00:00', 'approved'),
+('SV001', 'VT01', 'weekly', 2, 'Báo cáo tuần 2 - Học công cụ bảo mật', 'Đã được hướng dẫn sử dụng Nmap, Wireshark, Burp Suite', '2026-01-15 15:30:00', 'approved'),
+('SV003', 'VT02', 'weekly', 1, 'Báo cáo tuần 1 - Tìm hiểu về mã độc', 'Học về các loại mã độc cơ bản', '2026-01-07 14:00:00', 'approved'),
+('SV001', 'VT01', 'final', NULL, 'Báo cáo tổng kết thực tập', 'Tổng kết quá trình 3 tháng thực tập tại công ty', '2026-04-25 10:00:00', 'submitted');
+
+-- =====================================================
+-- 11. Dữ liệu Tài liệu/Biểu mẫu
+-- =====================================================
+INSERT INTO Document (period_id, title, description, file_path, file_type, uploader_id, uploader_type) VALUES
+('DT01', 'Hướng dẫn viết báo cáo thực tập', 'Tài liệu hướng dẫn chi tiết về format và nội dung báo cáo', '/documents/report_guide.pdf', 'pdf', 'ADMIN01', 'admin'),
+('DT01', 'Mẫu phiếu đánh giá thực tập', 'Mẫu đánh giá dành cho giảng viên và doanh nghiệp', '/documents/evaluation_form.docx', 'docx', 'ADMIN01', 'admin'),
+('DT02', 'Đề cương thực tập', 'Đề cương chi tiết cho đợt thực tập 2', '/documents/internship_outline.pdf', 'pdf', 'GV01', 'lecturer');
+
+-- =====================================================
+-- 12. Dữ liệu Thông báo (Cập nhật năm học)
+-- =====================================================
+INSERT INTO Notification (sender_id, sender_type, receiver_type, title, content, link) VALUES
+('ADMIN01', 'admin', 'student', 'Thông báo mở đăng ký thực tập', 'Đợt thực tập 2 năm học 2025-2026 đã bắt đầu đăng ký từ ngày 01/04/2026', '/student/periods'),
+('ADMIN01', 'admin', 'lecturer', 'Phân công giảng viên hướng dẫn', 'Vui lòng kiểm tra danh sách sinh viên được phân công', '/lecturer/students'),
+('ADMIN01', 'admin', 'company', 'Duyệt vị trí thực tập', 'Vị trí thực tập của quý công ty đã được duyệt', '/company/positions'),
+('ADMIN01', 'admin', 'all', 'Thông báo chung', 'Hạn nộp báo cáo tuần là vào thứ 7 hàng tuần', NULL),
+
+-- =====================================================
+-- 13. Dữ liệu Cấu hình hệ thống
+-- =====================================================
+INSERT INTO System_Setting (setting_key, setting_value, setting_type, description) VALUES
+('max_students_per_position', '5', 'number', 'Số lượng sinh viên tối đa cho mỗi vị trí'),
+('min_score_for_graduation', '5.0', 'decimal', 'Điểm tối thiểu để đạt yêu cầu'),
+('weekly_report_required', 'true', 'boolean', 'Yêu cầu nộp báo cáo tuần'),
+('system_name', 'Hệ thống quản lý thực tập - Khoa An toàn thông tin', 'text', 'Tên hệ thống');

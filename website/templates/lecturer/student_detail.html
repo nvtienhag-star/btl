@@ -1,0 +1,48 @@
+{% extends 'lecturer/base.html' %}
+{% set active_page = 'students' %}
+{% block title %}Chi tiết sinh viên | Quản lý Thực tập{% endblock %}
+{% block page_title %}Chi tiết sinh viên{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('lecturer_bp.students') }}">Sinh viên phụ trách</a></li>
+<li class="breadcrumb-item active">Chi tiết</li>
+{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card card-primary card-outline">
+            <div class="card-body box-profile">
+                <div class="text-center"><i class="fas fa-user-graduate fa-4x text-primary"></i></div>
+                <h3 class="profile-username text-center">{{ student.student_name }}</h3>
+                <p class="text-muted text-center">{{ student.student_id }}</p>
+                <ul class="list-group list-group-unbordered mb-3">
+                    <li class="list-group-item"><b>Lớp</b> <span class="float-right">{{ student.class_name }}</span></li>
+                    <li class="list-group-item"><b>GPA</b> <span class="float-right">{{ student.cpa }}</span></li>
+                    <li class="list-group-item"><b>Email</b> <span class="float-right">{{ student.student_email }}</span></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">Thông tin thực tập</h3></div>
+            <div class="card-body">
+                <table class="table table-bordered">
+                    <tr><th width="30%">Số điện thoại</th><td>{{ student.student_phone if student.student_phone else 'Chưa cập nhật' }}</td></tr>
+                    <tr><th>Địa chỉ</th><td>{{ student.student_address if student.student_address else 'Chưa cập nhật' }}</td></tr>
+                    <tr><th>Vị trí thực tập</th><td>{{ student.position_title }}</td></tr>
+                    <tr><th>Mô tả vị trí</th><td>{{ student.position_description }}</td></tr>
+                    <tr><th>Doanh nghiệp</th><td>{{ student.company_name }}</td></tr>
+                    <tr><th>Địa chỉ doanh nghiệp</th><td>{{ student.company_address if student.company_address else 'Chưa cập nhật' }}</td></tr>
+                    <tr><th>Điện thoại doanh nghiệp</th><td>{{ student.company_phone if student.company_phone else 'Chưa cập nhật' }}</td></tr>
+                    <tr><th>Thời gian thực tập</th><td>{{ student.start_date }} - {{ student.end_date }}</td></tr>
+                    <tr><th>Điểm giảng viên</th><td>{{ student.lecturer_score if student.lecturer_score is not none else 'Chưa nhập' }}</td></tr>
+                    <tr><th>Điểm doanh nghiệp</th><td>{{ student.company_score if student.company_score is not none else 'Chưa có' }}</td></tr>
+                    <tr><th>Điểm tổng</th><td>{{ student.final_score if student.final_score is not none else 'Chưa tổng hợp' }}</td></tr>
+                    <tr><th>Nhận xét học thuật</th><td>{{ student.lecturer_feedback if student.lecturer_feedback else 'Chưa có' }}</td></tr>
+                    <tr><th>Nhận xét doanh nghiệp</th><td>{{ student.company_feedback if student.company_feedback else 'Chưa có' }}</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

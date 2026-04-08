@@ -1,0 +1,102 @@
+{% extends 'lecturer/base.html' %}
+{% set active_page = 'dashboard' %}
+{% block title %}Dashboard Giảng viên | Quản lý Thực tập{% endblock %}
+{% block page_title %}Bảng điều khiển{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Dashboard</li>{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card card-primary card-outline">
+            <div class="card-body box-profile">
+                <div class="text-center">
+                    <i class="fas fa-chalkboard-user fa-4x text-primary"></i>
+                </div>
+                <h3 class="profile-username text-center">{{ user.lecturer_name if user else 'Giảng viên' }}</h3>
+                <p class="text-muted text-center">{{ user.lecturer_id if user else 'GV01' }}</p>
+                <ul class="list-group list-group-unbordered mb-3">
+                    <li class="list-group-item"><b>Email</b> <span class="float-right">{{ user.lecturer_email if user else 'gv@univ.edu' }}</span></li>
+                    <li class="list-group-item"><b>Khoa</b> <span class="float-right">{{ user.lecturer_faculty if user else 'Khoa ATTT' }}</span></li>
+                    <li class="list-group-item"><b>Vai trò</b> <span class="float-right badge badge-primary">Giảng viên hướng dẫn</span></li>
+                </ul>
+                <a href="{{ url_for('lecturer_bp.profile') }}" class="btn btn-primary btn-block"><i class="fas fa-eye"></i> Xem thông tin cá nhân</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="small-box bg-info">
+                    <div class="inner"><h3>{{ approved_students_count|default(0) }}</h3><p>Sinh viên đang phụ trách</p></div>
+                    <div class="icon"><i class="fas fa-user-graduate"></i></div>
+                    <a href="{{ url_for('lecturer_bp.students') }}" class="small-box-footer">Xem danh sách <i class="fas fa-arrow-circle-right"></i></a>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="small-box bg-warning">
+                    <div class="inner"><h3>{{ pending_registration_count|default(0) }}</h3><p>Đăng ký chờ duyệt</p></div>
+                    <div class="icon"><i class="fas fa-clipboard-check"></i></div>
+                    <a href="{{ url_for('lecturer_bp.registrations') }}" class="small-box-footer">Xử lý ngay <i class="fas fa-arrow-circle-right"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="small-box bg-danger">
+                    <div class="inner"><h3>{{ pending_report_count|default(0) }}</h3><p>Báo cáo chờ duyệt</p></div>
+                    <div class="icon"><i class="fas fa-file-alt"></i></div>
+                    <a href="{{ url_for('lecturer_bp.reports') }}" class="small-box-footer">Xem báo cáo <i class="fas fa-arrow-circle-right"></i></a>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="small-box bg-success">
+                    <div class="inner"><h3>{{ graded_students_count|default(0) }}</h3><p>Sinh viên đã nhập điểm</p></div>
+                    <div class="icon"><i class="fas fa-star"></i></div>
+                    <a href="{{ url_for('lecturer_bp.results') }}" class="small-box-footer">Quản lý điểm <i class="fas fa-arrow-circle-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-3">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">Sinh viên phụ trách gần đây</h3></div>
+            <div class="card-body table-responsive p-0">
+                <table class="table table-hover text-nowrap">
+                    <thead><tr><th>MSSV</th><th>Họ tên</th><th>Lớp</th><th>Doanh nghiệp</th></tr></thead>
+                    <tbody>
+                    {% for s in students %}
+                        <tr>
+                            <td>{{ s.student_id }}</td>
+                            <td><a href="{{ url_for('lecturer_bp.student_detail', student_id=s.student_id) }}">{{ s.student_name }}</a></td>
+                            <td>{{ s.class_name }}</td>
+                            <td>{{ s.company_name }}</td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="4" class="text-center text-muted">Chưa có sinh viên phụ trách</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">Báo cáo cần xử lý</h3></div>
+            <div class="card-body">
+                {% for r in pending_reports %}
+                    <div class="callout callout-warning">
+                        <h5>{{ r.title }}</h5>
+                        <p><strong>Sinh viên:</strong> {{ r.student_name }} - {{ r.student_id }}</p>
+                        <p><strong>Loại báo cáo:</strong> {{ 'Báo cáo tuần ' ~ r.report_week if r.report_type == 'weekly' else 'Báo cáo cuối kỳ' }}</p>
+                        <p><strong>Thời gian nộp:</strong> {{ r.submitted_date }}</p>
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">Hiện chưa có báo cáo nào chờ duyệt.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

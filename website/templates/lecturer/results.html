@@ -1,0 +1,54 @@
+{% extends 'lecturer/base.html' %}
+{% set active_page = 'results' %}
+{% block title %}Đánh giá & Điểm | Quản lý Thực tập{% endblock %}
+{% block page_title %}Đánh giá kết quả thực tập{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Đánh giá & Điểm</li>{% endblock %}
+{% block content %}
+{% if focus_student_id %}
+<div class="alert alert-info">
+    Đang chấm điểm cho sinh viên <strong>{{ focus_student_id }}</strong>.
+    <a href="{{ url_for('lecturer_bp.results') }}" class="ml-2">Xem toàn bộ sinh viên phụ trách</a>
+</div>
+{% endif %}
+<div class="card">
+    <div class="card-header"><h3 class="card-title">Danh sách sinh viên để nhập điểm học thuật</h3></div>
+    <div class="card-body table-responsive p-0">
+        <table class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>MSSV</th><th>Họ tên</th><th>Vị trí</th><th>Doanh nghiệp</th><th>Điểm GV</th><th>Điểm DN</th><th>Điểm tổng</th><th>Nhận xét học thuật</th><th>Cập nhật</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in students %}
+                <tr>
+                    <td>{{ s.student_id }}</td>
+                    <td>{{ s.student_name }}</td>
+                    <td>{{ s.position_title }}</td>
+                    <td>{{ s.company_name }}</td>
+                    <td>{{ s.lecturer_score if s.lecturer_score is not none else 'Chưa nhập' }}</td>
+                    <td>{{ s.company_score if s.company_score is not none else 'Chưa có' }}</td>
+                    <td>{{ s.final_score if s.final_score is not none else 'Chưa tổng hợp' }}</td>
+                    <td style="min-width: 260px;">{{ s.lecturer_feedback if s.lecturer_feedback else 'Chưa có nhận xét' }}</td>
+                    <td style="min-width: 340px;">
+                        <form method="POST" action="{{ url_for('lecturer_bp.update_result') }}">
+                            <input type="hidden" name="student_id" value="{{ s.student_id }}">
+                            <input type="hidden" name="position_id" value="{{ s.position_id }}">
+                            <div class="form-group mb-2">
+                                <input type="number" name="lecturer_score" min="0" max="10" step="0.1" class="form-control form-control-sm" placeholder="Điểm học thuật" value="{{ s.lecturer_score if s.lecturer_score is not none else '' }}" required>
+                            </div>
+                            <div class="form-group mb-2">
+                                <textarea name="feedback" class="form-control form-control-sm" rows="3" placeholder="Nhập nhận xét học thuật...">{{ s.lecturer_feedback if s.lecturer_feedback else '' }}</textarea>
+                            </div>
+                            <button type="submit" class="btn btn-sm btn-primary btn-block"><i class="fas fa-save"></i> Lưu điểm & nhận xét</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="9" class="text-center text-muted">Chưa có sinh viên nào để chấm điểm</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

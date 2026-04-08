@@ -1,0 +1,244 @@
+-- =====================================================
+-- DATABASE: Internship Management System
+-- DESCRIPTION: Hệ thống quản lý thực tập cho Khoa An toàn thông tin
+-- =====================================================
+
+-- Tạo database
+CREATE DATABASE IF NOT EXISTS internship_management;
+USE internship_management;
+
+-- =====================================================
+-- 1. Bảng Student (Sinh viên)
+-- =====================================================
+CREATE TABLE Student (
+    student_id VARCHAR(20) PRIMARY KEY,
+    student_name VARCHAR(100) NOT NULL,
+    student_email VARCHAR(100) UNIQUE,
+    student_phone VARCHAR(20),
+    student_gender ENUM('Nam', 'Nu'),
+    student_bd DATE,
+    student_address VARCHAR(200),
+    class_name VARCHAR(50),
+    cpa DECIMAL(3,2),
+    password VARCHAR(100) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+-- =====================================================
+-- 2. Bảng Lecturer (Giảng viên)
+-- =====================================================
+CREATE TABLE Lecturer (
+    lecturer_id VARCHAR(20) PRIMARY KEY,
+    lecturer_name VARCHAR(100) NOT NULL,
+    lecturer_email VARCHAR(100) UNIQUE,
+    lecturer_phone VARCHAR(20),
+    lecturer_faculty VARCHAR(100),
+    password VARCHAR(100) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+-- =====================================================
+-- 3. Bảng Admin (Quản trị viên)
+-- =====================================================
+CREATE TABLE Admin (
+    admin_id VARCHAR(20) PRIMARY KEY,
+    admin_name VARCHAR(100),
+    password VARCHAR(100) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- =====================================================
+-- 4. Bảng Company (Doanh nghiệp)
+-- =====================================================
+CREATE TABLE Company (
+    company_id VARCHAR(20) PRIMARY KEY,
+    company_name VARCHAR(200) NOT NULL,
+    company_email VARCHAR(100) UNIQUE,
+    company_phone VARCHAR(20),
+    company_address VARCHAR(255),
+    company_website VARCHAR(100),
+    representative_name VARCHAR(100),
+    field_of_activity VARCHAR(200),
+    description TEXT,
+    status ENUM('active', 'inactive') DEFAULT 'active',
+    password VARCHAR(100) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+-- =====================================================
+-- 5. Bảng Internship_Period (Đợt thực tập)
+-- =====================================================
+CREATE TABLE Internship_Period (
+    period_id VARCHAR(20) PRIMARY KEY,
+    period_name VARCHAR(100) NOT NULL,
+    semester VARCHAR(20),
+    academic_year VARCHAR(20),
+    registration_start_date DATE,
+    registration_end_date DATE,
+    internship_start_date DATE,
+    internship_end_date DATE,
+    description TEXT,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+-- =====================================================
+-- 6. Bảng Internship_Position (Vị trí thực tập)
+-- =====================================================
+CREATE TABLE Internship_Position (
+    position_id VARCHAR(20) PRIMARY KEY,
+    period_id VARCHAR(20) NOT NULL,
+    company_id VARCHAR(20) NOT NULL,
+    lecturer_id VARCHAR(20),
+    position_title VARCHAR(200) NOT NULL,
+    description TEXT,
+    requirements TEXT,
+    benefits TEXT,
+    max_students INT DEFAULT 1,
+    current_students INT DEFAULT 0,
+    location VARCHAR(200),
+    working_hours VARCHAR(100),
+    salary VARCHAR(100),
+    status ENUM('pending', 'approved', 'rejected') DEFAULT 'pending',
+    rejection_reason TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    
+    FOREIGN KEY (period_id) REFERENCES Internship_Period(period_id) ON DELETE CASCADE,
+    FOREIGN KEY (company_id) REFERENCES Company(company_id) ON DELETE CASCADE,
+    FOREIGN KEY (lecturer_id) REFERENCES Lecturer(lecturer_id) ON DELETE SET NULL
+);
+
+-- =====================================================
+-- 7. Bảng Internship_Registration (Đăng ký thực tập)
+-- =====================================================
+CREATE TABLE Internship_Registration (
+    registration_id INT AUTO_INCREMENT PRIMARY KEY,
+    student_id VARCHAR(20) NOT NULL,
+    position_id VARCHAR(20) NOT NULL,
+    register_date DATETIME DEFAULT CURRENT_TIMESTAMP,
+    notes TEXT,
+    status ENUM('pending', 'approved', 'rejected', 'cancelled') DEFAULT 'pending',
+    rejection_reason TEXT,
+    approved_date DATETIME,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    
+    FOREIGN KEY (student_id) REFERENCES Student(student_id) ON DELETE CASCADE,
+    FOREIGN KEY (position_id) REFERENCES Internship_Position(position_id) ON DELETE CASCADE,
+    UNIQUE KEY unique_registration (student_id, position_id)
+);
+
+-- =====================================================
+-- 8. Bảng Internship_Result (Kết quả thực tập)
+-- =====================================================
+CREATE TABLE Internship_Result (
+    student_id VARCHAR(20) NOT NULL,
+    position_id VARCHAR(20) NOT NULL,
+    lecturer_score DECIMAL(4,1),
+    company_score DECIMAL(4,1),
+    final_score DECIMAL(4,1) GENERATED ALWAYS AS (
+        CASE 
+            WHEN lecturer_score IS NOT NULL AND company_score IS NOT NULL 
+            THEN (lecturer_score + company_score) / 2 
+            ELSE NULL 
+        END
+    ) STORED,
+    lecturer_feedback TEXT,
+    company_feedback TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    
+    PRIMARY KEY (student_id, position_id),
+    FOREIGN KEY (student_id) REFERENCES Student(student_id) ON DELETE CASCADE,
+    FOREIGN KEY (position_id) REFERENCES Internship_Position(position_id) ON DELETE CASCADE
+);
+
+-- =====================================================
+-- 9. Bảng Internship_Report (Báo cáo thực tập)
+-- =====================================================
+CREATE TABLE Internship_Report (
+    report_id INT AUTO_INCREMENT PRIMARY KEY,
+    student_id VARCHAR(20) NOT NULL,
+    position_id VARCHAR(20) NOT NULL,
+    report_type ENUM('weekly', 'final') NOT NULL,
+    report_week INT,
+    title VARCHAR(200),
+    content TEXT,
+    file_path VARCHAR(255),
+    submitted_date DATETIME DEFAULT CURRENT_TIMESTAMP,
+    lecturer_feedback TEXT,
+    feedback_date DATETIME,
+    status ENUM('submitted', 'approved', 'rejected') DEFAULT 'submitted',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    
+    FOREIGN KEY (student_id) REFERENCES Student(student_id) ON DELETE CASCADE,
+    FOREIGN KEY (position_id) REFERENCES Internship_Position(position_id) ON DELETE CASCADE
+);
+
+-- =====================================================
+-- 10. Bảng Company_Confirmation (Xác nhận của doanh nghiệp)
+-- =====================================================
+CREATE TABLE Company_Confirmation (
+    confirmation_id INT AUTO_INCREMENT PRIMARY KEY,
+    student_id VARCHAR(20) NOT NULL,
+    position_id VARCHAR(20) NOT NULL,
+    is_accepted BOOLEAN DEFAULT FALSE,
+    confirmed_date DATETIME,
+    notes TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    
+    FOREIGN KEY (student_id, position_id) REFERENCES Internship_Result(student_id, position_id) ON DELETE CASCADE,
+    UNIQUE KEY unique_confirmation (student_id, position_id)
+);
+
+-- =====================================================
+-- 11. Bảng Document (Tài liệu/Biểu mẫu)
+-- =====================================================
+CREATE TABLE Document (
+    document_id INT AUTO_INCREMENT PRIMARY KEY,
+    period_id VARCHAR(20),
+    title VARCHAR(200) NOT NULL,
+    description TEXT,
+    file_path VARCHAR(255) NOT NULL,
+    file_type VARCHAR(50),
+    uploader_id VARCHAR(20),
+    uploader_type ENUM('admin', 'lecturer'),
+    download_count INT DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    
+    FOREIGN KEY (period_id) REFERENCES Internship_Period(period_id) ON DELETE SET NULL
+);
+
+-- =====================================================
+-- 12. Bảng Notification (Thông báo)
+-- =====================================================
+CREATE TABLE Notification (
+    notification_id INT AUTO_INCREMENT PRIMARY KEY,
+    sender_id VARCHAR(20),
+    sender_type ENUM('admin'),
+    receiver_type ENUM('student', 'lecturer', 'company', 'all'),
+    title VARCHAR(200) NOT NULL,
+    content TEXT NOT NULL,
+    link VARCHAR(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- =====================================================
+-- 13. Bảng System_Setting (Cấu hình hệ thống)
+-- =====================================================
+CREATE TABLE System_Setting (
+    setting_key VARCHAR(100) PRIMARY KEY,
+    setting_value TEXT,
+    setting_type VARCHAR(50),
+    description TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);

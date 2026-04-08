@@ -1,0 +1,125 @@
+﻿{% extends 'admin/base.html' %}
+
+{% block title %}Quản lý giảng viên{% endblock %}
+{% block page_title %}Quản lý giảng viên{% endblock %}
+{% block breadcrumb %}Quản lý giảng viên{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Thêm giảng viên mới</h3>
+    </div>
+    <div class="card-body">
+        <form method="POST" class="row">
+            <input type="hidden" name="action" value="add">
+            <div class="col-md-2 form-group">
+                <label>Mã GV</label>
+                <input type="text" class="form-control" name="lecturer_id" required>
+            </div>
+            <div class="col-md-3 form-group">
+                <label>Họ tên</label>
+                <input type="text" class="form-control" name="lecturer_name" required>
+            </div>
+            <div class="col-md-3 form-group">
+                <label>Email</label>
+                <input type="email" class="form-control" name="lecturer_email" required>
+            </div>
+            <div class="col-md-2 form-group">
+                <label>Số điện thoại</label>
+                <input type="text" class="form-control" name="lecturer_phone">
+            </div>
+            <div class="col-md-2 form-group">
+                <label>Khoa/Phòng</label>
+                <input type="text" class="form-control" name="lecturer_faculty">
+            </div>
+            <div class="col-12">
+                <button class="btn btn-success" type="submit">
+                    <i class="fas fa-plus"></i> Thêm giảng viên
+                </button>
+                <small class="text-muted ml-2">Mật khẩu mặc định của giảng viên mới sẽ là `123` theo stored procedure hiện tại.</small>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Danh sách giảng viên</h3>
+    </div>
+    <div class="card-body table-responsive p-0">
+        <table class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>Mã GV</th>
+                    <th>Họ tên</th>
+                    <th>Khoa/Phòng</th>
+                    <th>Email</th>
+                    <th>Số điện thoại</th>
+                    <th>Ngày tạo</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for lecturer in lecturers %}
+                <tr>
+                    <td>{{ lecturer.lecturer_id }}</td>
+                    <td>{{ lecturer.lecturer_name }}</td>
+                    <td>{{ lecturer.lecturer_faculty }}</td>
+                    <td>{{ lecturer.lecturer_email }}</td>
+                    <td>{{ lecturer.lecturer_phone }}</td>
+                    <td>{{ lecturer.created_date }}</td>
+                    <td>
+                        <button class="btn btn-warning btn-sm" type="button" data-toggle="collapse" data-target="#edit-{{ lecturer.lecturer_id }}">
+                            <i class="fas fa-edit"></i> Sửa
+                        </button>
+                        <form method="POST" class="d-inline" onsubmit="return confirm('Bạn chắc chắn muốn xóa giảng viên này?');">
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="lecturer_id" value="{{ lecturer.lecturer_id }}">
+                            <button class="btn btn-danger btn-sm" type="submit">
+                                <i class="fas fa-trash"></i> Xóa
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                <tr class="collapse" id="edit-{{ lecturer.lecturer_id }}">
+                    <td colspan="7">
+                        <form method="POST" class="row">
+                            <input type="hidden" name="action" value="update">
+                            <div class="col-md-2 form-group">
+                                <label>Mã GV</label>
+                                <input type="text" class="form-control" name="lecturer_id" value="{{ lecturer.lecturer_id }}" readonly>
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label>Họ tên</label>
+                                <input type="text" class="form-control" name="lecturer_name" value="{{ lecturer.lecturer_name }}" required>
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label>Email</label>
+                                <input type="email" class="form-control" name="lecturer_email" value="{{ lecturer.lecturer_email }}" required>
+                            </div>
+                            <div class="col-md-2 form-group">
+                                <label>Số điện thoại</label>
+                                <input type="text" class="form-control" name="lecturer_phone" value="{{ lecturer.lecturer_phone }}">
+                            </div>
+                            <div class="col-md-2 form-group">
+                                <label>Khoa/Phòng</label>
+                                <input type="text" class="form-control" name="lecturer_faculty" value="{{ lecturer.lecturer_faculty }}">
+                            </div>
+                            <div class="col-12">
+                                <button class="btn btn-primary btn-sm" type="submit">
+                                    <i class="fas fa-save"></i> Lưu cập nhật
+                                </button>
+                            </div>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted">Chưa có dữ liệu giảng viên.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'lecturer/base.html' %}
+{% set active_page = 'profile' %}
+{% block title %}Thông tin giảng viên | Quản lý Thực tập{% endblock %}
+{% block page_title %}Thông tin cá nhân{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Thông tin cá nhân</li>{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card card-primary card-outline">
+            <div class="card-body box-profile">
+                <div class="text-center"><i class="fas fa-chalkboard-user fa-4x text-primary"></i></div>
+                <h3 class="profile-username text-center">{{ user.lecturer_name if user else 'Giảng viên' }}</h3>
+                <p class="text-muted text-center">{{ user.lecturer_id if user else 'GV01' }}</p>
+                <ul class="list-group list-group-unbordered mb-3">
+                    <li class="list-group-item"><b>Khoa</b> <span class="float-right">{{ user.lecturer_faculty if user else 'Khoa ATTT' }}</span></li>
+                    <li class="list-group-item"><b>Email</b> <span class="float-right">{{ user.lecturer_email if user else 'gv@univ.edu' }}</span></li>
+                    <li class="list-group-item"><b>Số điện thoại</b> <span class="float-right">{{ user.lecturer_phone if user and user.lecturer_phone else 'Chưa cập nhật' }}</span></li>
+                </ul>
+                <a href="{{ url_for('auth.change_password') }}" class="btn btn-warning btn-block"><i class="fas fa-key"></i> Đổi mật khẩu</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">Hồ sơ chi tiết</h3></div>
+            <div class="card-body">
+                <table class="table table-bordered">
+                    <tr><th width="30%">Mã giảng viên</th><td>{{ user.lecturer_id if user else 'GV01' }}</td></tr>
+                    <tr><th>Họ và tên</th><td>{{ user.lecturer_name if user else 'TS. Nguyễn Văn An' }}</td></tr>
+                    <tr><th>Email</th><td>{{ user.lecturer_email if user else 'nguyenvanan@univ.edu' }}</td></tr>
+                    <tr><th>Số điện thoại</th><td>{{ user.lecturer_phone if user and user.lecturer_phone else 'Chưa cập nhật' }}</td></tr>
+                    <tr><th>Khoa/Bộ môn</th><td>{{ user.lecturer_faculty if user else 'Khoa An toàn thông tin' }}</td></tr>
+                    <tr><th>Vai trò</th><td>Giảng viên hướng dẫn thực tập</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

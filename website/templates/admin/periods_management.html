@@ -1,0 +1,169 @@
+﻿{% extends 'admin/base.html' %}
+
+{% block title %}Quản lý đợt thực tập{% endblock %}
+{% block page_title %}Quản lý đợt thực tập{% endblock %}
+{% block breadcrumb %}Quản lý đợt thực tập{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Thêm đợt thực tập mới</h3>
+    </div>
+    <div class="card-body">
+        <form method="POST" class="row">
+            <input type="hidden" name="action" value="add">
+            <div class="col-md-2 form-group">
+                <label>Mã đợt</label>
+                <input type="text" class="form-control" name="period_id" required>
+            </div>
+            <div class="col-md-4 form-group">
+                <label>Tên đợt</label>
+                <input type="text" class="form-control" name="period_name" required>
+            </div>
+            <div class="col-md-3 form-group">
+                <label>Học kỳ</label>
+                <input type="text" class="form-control" name="semester" required>
+            </div>
+            <div class="col-md-3 form-group">
+                <label>Năm học</label>
+                <input type="text" class="form-control" name="academic_year" required>
+            </div>
+            <div class="col-md-3 form-group">
+                <label>Ngày bắt đầu đăng ký</label>
+                <input type="date" class="form-control" name="registration_start_date" required>
+            </div>
+            <div class="col-md-3 form-group">
+                <label>Ngày kết thúc đăng ký</label>
+                <input type="date" class="form-control" name="registration_end_date" required>
+            </div>
+            <div class="col-md-3 form-group">
+                <label>Ngày bắt đầu thực tập</label>
+                <input type="date" class="form-control" name="internship_start_date" required>
+            </div>
+            <div class="col-md-3 form-group">
+                <label>Ngày kết thúc thực tập</label>
+                <input type="date" class="form-control" name="internship_end_date" required>
+            </div>
+            <div class="col-12 form-group">
+                <label>Mô tả</label>
+                <textarea class="form-control" name="description" rows="3"></textarea>
+            </div>
+            <div class="col-12">
+                <button class="btn btn-success" type="submit">
+                    <i class="fas fa-plus"></i> Thêm đợt thực tập
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Danh sách đợt thực tập</h3>
+    </div>
+    <div class="card-body table-responsive p-0">
+        <table class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>Mã đợt</th>
+                    <th>Tên đợt</th>
+                    <th>Học kỳ</th>
+                    <th>Năm học</th>
+                    <th>Đăng ký</th>
+                    <th>Thực tập</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for period in periods %}
+                <tr>
+                    <td>{{ period.period_id }}</td>
+                    <td>{{ period.period_name }}</td>
+                    <td>{{ period.semester }}</td>
+                    <td>{{ period.academic_year }}</td>
+                    <td>{{ period.reg_start_display }} - {{ period.reg_end_display }}</td>
+                    <td>{{ period.intern_start_display }} - {{ period.intern_end_display }}</td>
+                    <td>
+                        <span class="badge badge-{{ 'success' if period.is_active else 'secondary' }}">
+                            {{ 'Đang mở' if period.is_active else 'Đã đóng' }}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="btn btn-warning btn-sm" type="button" data-toggle="collapse" data-target="#edit-{{ period.period_id }}">
+                            <i class="fas fa-edit"></i> Sửa
+                        </button>
+                        <form method="POST" class="d-inline" onsubmit="return confirm('Bạn chắc chắn muốn xóa đợt thực tập này?');">
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="period_id" value="{{ period.period_id }}">
+                            <button class="btn btn-danger btn-sm" type="submit">
+                                <i class="fas fa-trash"></i> Xóa
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                <tr class="collapse" id="edit-{{ period.period_id }}">
+                    <td colspan="8">
+                        <form method="POST" class="row">
+                            <input type="hidden" name="action" value="update">
+                            <div class="col-md-2 form-group">
+                                <label>Mã đợt</label>
+                                <input type="text" class="form-control" name="period_id" value="{{ period.period_id }}" readonly>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label>Tên đợt</label>
+                                <input type="text" class="form-control" name="period_name" value="{{ period.period_name }}" required>
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label>Học kỳ</label>
+                                <input type="text" class="form-control" name="semester" value="{{ period.semester }}" required>
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label>Năm học</label>
+                                <input type="text" class="form-control" name="academic_year" value="{{ period.academic_year }}" required>
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label>Ngày bắt đầu đăng ký</label>
+                                <input type="date" class="form-control" name="registration_start_date" value="{{ period.registration_start_date }}" required>
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label>Ngày kết thúc đăng ký</label>
+                                <input type="date" class="form-control" name="registration_end_date" value="{{ period.registration_end_date }}" required>
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label>Ngày bắt đầu thực tập</label>
+                                <input type="date" class="form-control" name="internship_start_date" value="{{ period.internship_start_date }}" required>
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label>Ngày kết thúc thực tập</label>
+                                <input type="date" class="form-control" name="internship_end_date" value="{{ period.internship_end_date }}" required>
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label>Trạng thái</label>
+                                <select class="form-control" name="is_active">
+                                    <option value="1" {{ 'selected' if period.is_active else '' }}>Đang mở</option>
+                                    <option value="0" {{ '' if period.is_active else 'selected' }}>Đã đóng</option>
+                                </select>
+                            </div>
+                            <div class="col-md-9 form-group">
+                                <label>Mô tả</label>
+                                <textarea class="form-control" name="description" rows="2">{{ period.description or '' }}</textarea>
+                            </div>
+                            <div class="col-12">
+                                <button class="btn btn-primary btn-sm" type="submit">
+                                    <i class="fas fa-save"></i> Lưu cập nhật
+                                </button>
+                            </div>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted">Chưa có dữ liệu đợt thực tập.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

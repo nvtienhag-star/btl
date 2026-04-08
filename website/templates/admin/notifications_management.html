@@ -1,0 +1,80 @@
+﻿{% extends 'admin/base.html' %}
+
+{% block title %}Quản lý thông báo{% endblock %}
+{% block page_title %}Quản lý thông báo{% endblock %}
+{% block breadcrumb %}Quản lý thông báo{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Gửi thông báo mới</h3>
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            <div class="form-group">
+                <label>Tiêu đề</label>
+                <input type="text" class="form-control" name="title" required>
+            </div>
+            <div class="form-group">
+                <label>Nội dung</label>
+                <textarea class="form-control" name="content" rows="4" required></textarea>
+            </div>
+            <div class="form-group">
+                <label>Đối tượng nhận</label>
+                <select class="form-control" name="receiver_type" required>
+                    <option value="student">Sinh viên</option>
+                    <option value="lecturer">Giảng viên</option>
+                    <option value="company">Doanh nghiệp</option>
+                    <option value="all">Tất cả</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Link đính kèm</label>
+                <input type="text" class="form-control" name="link" placeholder="/student/periods hoặc để trống">
+            </div>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-paper-plane"></i> Gửi thông báo
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Lịch sử thông báo</h3>
+    </div>
+    <div class="card-body table-responsive p-0">
+        <table class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>Mã</th>
+                    <th>Tiêu đề</th>
+                    <th>Đối tượng nhận</th>
+                    <th>Người gửi</th>
+                    <th>Link</th>
+                    <th>Thời gian</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for notification in notifications %}
+                <tr>
+                    <td>{{ notification.notification_id }}</td>
+                    <td>
+                        <div>{{ notification.title }}</div>
+                        <small class="text-muted">{{ notification.content }}</small>
+                    </td>
+                    <td>{{ notification.receiver_type }}</td>
+                    <td>{{ notification.sender_id }} ({{ notification.sender_type }})</td>
+                    <td>{{ notification.link or '---' }}</td>
+                    <td>{{ notification.created_at_display }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted">Chưa có thông báo nào.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

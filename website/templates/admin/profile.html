@@ -1,0 +1,27 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Hồ sơ Admin{% endblock %}
+{% block page_title %}Thông tin cá nhân{% endblock %}
+{% block breadcrumb %}Hồ sơ{% endblock %}
+
+{% block content %}
+<div class="card card-primary card-outline">
+    <div class="card-body">
+        <div class="text-center mb-4">
+            <i class="fas fa-user-shield fa-4x text-primary"></i>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <p><strong>Mã admin:</strong> {{ user.admin_id if user else 'ADMIN01' }}</p>
+                <p><strong>Họ tên:</strong> {{ user.admin_name if user else 'Quản trị viên' }}</p>
+                <p><strong>Email:</strong> {{ user.admin_email if user else 'admin@univ.edu' }}</p>
+            </div>
+            <div class="col-md-6">
+                <p><strong>Vai trò:</strong> Quản trị hệ thống</p>
+                <p><strong>Trạng thái:</strong> Đang hoạt động</p>
+                <p><strong>Mô tả:</strong> Quản lý toàn bộ quy trình thực tập và vận hành hệ thống.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+﻿{% extends 'admin/base.html' %}
+
+{% block title %}Chi tiết vị trí{% endblock %}
+{% block page_title %}Chi tiết vị trí{% endblock %}
+{% block breadcrumb %}Chi tiết vị trí{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">{{ position.position_title if position else 'Vị trí thực tập' }}</h3>
+            </div>
+            <div class="card-body">
+                <p><strong>Doanh nghiệp:</strong> {{ position.company_name if position else 'Chưa cập nhật' }}</p>
+                <p><strong>Mô tả:</strong> {{ position.description if position and position.description else 'Chưa có mô tả.' }}</p>
+                <p><strong>Yêu cầu:</strong> {{ position.requirements if position and position.requirements else 'Chưa có yêu cầu.' }}</p>
+                <p><strong>Quyền lợi:</strong> {{ position.benefits if position and position.benefits else 'Chưa cập nhật.' }}</p>
+                <p><strong>Địa điểm:</strong> {{ position.location if position and position.location else 'Chưa cập nhật' }}</p>
+                <p><strong>Số lượng tối đa:</strong> {{ position.max_students if position else 'Chưa cập nhật' }}</p>
+                <p><strong>Giảng viên hiện tại:</strong> {{ position.lecturer_name if position and position.lecturer_name else 'Chưa phân công' }}</p>
+                <p><strong>Trạng thái:</strong> {{ position.status if position else 'pending' }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-info">
+                <h3 class="card-title">Thao tác duyệt</h3>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('admin_bp.approve_company_position') }}" class="mb-3">
+                    <input type="hidden" name="position_id" value="{{ position_id }}">
+                    <button type="submit" class="btn btn-success btn-block">
+                        <i class="fas fa-check"></i> Duyệt
+                    </button>
+                </form>
+                <form method="POST" action="{{ url_for('admin_bp.reject_company_position') }}">
+                    <input type="hidden" name="position_id" value="{{ position_id }}">
+                    <div class="form-group">
+                        <label>Lý do từ chối</label>
+                        <textarea class="form-control" name="reason" rows="3" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-danger btn-block">
+                        <i class="fas fa-times"></i> Từ chối
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

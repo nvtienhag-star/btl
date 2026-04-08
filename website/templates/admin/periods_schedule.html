@@ -1,0 +1,82 @@
+﻿{% extends 'admin/base.html' %}
+
+{% block title %}Cài đặt thời gian{% endblock %}
+{% block page_title %}Cài đặt thời gian{% endblock %}
+{% block breadcrumb %}Cài đặt thời gian{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Thiết lập thời gian cho từng đợt thực tập</h3>
+    </div>
+    <div class="card-body table-responsive p-0">
+        <table class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>Mã đợt</th>
+                    <th>Tên đợt</th>
+                    <th>Học kỳ</th>
+                    <th>Năm học</th>
+                    <th>Đăng ký</th>
+                    <th>Thực tập</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for period in periods %}
+                <tr>
+                    <td>{{ period.period_id }}</td>
+                    <td>{{ period.period_name }}</td>
+                    <td>{{ period.semester }}</td>
+                    <td>{{ period.academic_year }}</td>
+                    <td>{{ period.reg_start_display }} - {{ period.reg_end_display }}</td>
+                    <td>{{ period.intern_start_display }} - {{ period.intern_end_display }}</td>
+                    <td>
+                        <button class="btn btn-warning btn-sm" type="button" data-toggle="collapse" data-target="#schedule-{{ period.period_id }}">
+                            <i class="fas fa-clock"></i> Chỉnh thời gian
+                        </button>
+                    </td>
+                </tr>
+                <tr class="collapse" id="schedule-{{ period.period_id }}">
+                    <td colspan="7">
+                        <form method="POST" action="{{ url_for('admin_bp.update_period_schedule') }}" class="row">
+                            <input type="hidden" name="period_id" value="{{ period.period_id }}">
+                            <input type="hidden" name="period_name" value="{{ period.period_name }}">
+                            <input type="hidden" name="semester" value="{{ period.semester }}">
+                            <input type="hidden" name="academic_year" value="{{ period.academic_year }}">
+                            <input type="hidden" name="description" value="{{ period.description or '' }}">
+                            <input type="hidden" name="is_active" value="{{ 1 if period.is_active else 0 }}">
+                            <div class="col-md-3 form-group">
+                                <label>Ngày bắt đầu đăng ký</label>
+                                <input type="date" class="form-control" name="registration_start_date" value="{{ period.registration_start_date }}" required>
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label>Ngày kết thúc đăng ký</label>
+                                <input type="date" class="form-control" name="registration_end_date" value="{{ period.registration_end_date }}" required>
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label>Ngày bắt đầu thực tập</label>
+                                <input type="date" class="form-control" name="internship_start_date" value="{{ period.internship_start_date }}" required>
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label>Ngày kết thúc thực tập</label>
+                                <input type="date" class="form-control" name="internship_end_date" value="{{ period.internship_end_date }}" required>
+                            </div>
+                            <div class="col-12">
+                                <button class="btn btn-primary btn-sm" type="submit">
+                                    <i class="fas fa-save"></i> Lưu cài đặt
+                                </button>
+                            </div>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted">Chưa có đợt thực tập nào.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

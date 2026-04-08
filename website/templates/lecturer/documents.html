@@ -1,0 +1,33 @@
+{% extends 'lecturer/base.html' %}
+{% set active_page = 'documents' %}
+{% block title %}Biểu mẫu | Quản lý Thực tập{% endblock %}
+{% block page_title %}Tài liệu & biểu mẫu{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Biểu mẫu</li>{% endblock %}
+{% block content %}
+<div class="row">
+    {% for doc in documents %}
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-file-alt text-primary"></i> {{ doc.title }}</h3>
+            </div>
+            <div class="card-body">
+                <p>{{ doc.description if doc.description else 'Không có mô tả' }}</p>
+                <div class="text-muted">
+                    <i class="fas fa-calendar"></i> Đăng ngày: {{ doc.created_date }}<br>
+                    <i class="fas fa-file"></i> Loại file: {{ doc.file_type if doc.file_type else 'N/A' }}<br>
+                    <i class="fas fa-link"></i> Đường dẫn: {{ doc.file_path }}
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{{ doc.file_path if doc.file_path else '#' }}" class="btn btn-primary btn-block">
+                    <i class="fas fa-download"></i> Tải xuống
+                </a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12"><div class="alert alert-info mb-0">Chưa có biểu mẫu nào.</div></div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+﻿{% extends 'admin/base.html' %}
+
+{% block title %}Bảng điều khiển Admin{% endblock %}
+{% block page_title %}Bảng điều khiển Admin{% endblock %}
+{% block breadcrumb %}Bảng điều khiển{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card card-primary card-outline">
+            <div class="card-body box-profile">
+                <div class="text-center">
+                    <i class="fas fa-user-shield fa-4x text-primary"></i>
+                </div>
+                <h3 class="profile-username text-center">{{ user.admin_name if user else 'Quản trị viên' }}</h3>
+                <p class="text-muted text-center">{{ user.admin_id if user else 'ADMIN01' }}</p>
+                <ul class="list-group list-group-unbordered mb-3">
+                    <li class="list-group-item">
+                        <b>Vai trò</b> <a class="float-right">Admin</a>
+                    </li>
+                    <li class="list-group-item">
+                        <b>Email</b> <a class="float-right">{{ user.admin_email if user else 'admin@univ.edu' }}</a>
+                    </li>
+                    <li class="list-group-item">
+                        <b>Trạng thái</b> <a class="float-right text-success">Đang hoạt động</a>
+                    </li>
+                </ul>
+                <a href="{{ url_for('admin_bp.profile') }}" class="btn btn-primary btn-block">
+                    <i class="fas fa-eye"></i> Xem thông tin cá nhân
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">1. Quản lý tài khoản</h3></div>
+            <div class="card-body">
+                <a href="{{ url_for('auth.login') }}" class="btn btn-info m-1"><i class="fas fa-sign-in-alt"></i> Đăng nhập</a>
+                <a href="{{ url_for('auth.change_password') }}" class="btn btn-warning m-1"><i class="fas fa-key"></i> Đổi mật khẩu</a>
+                <a href="{{ url_for('auth.logout') }}" class="btn btn-secondary m-1"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">2. Quản trị hệ thống</h3></div>
+            <div class="card-body">
+                <a href="{{ url_for('admin_bp.students_management') }}" class="btn btn-primary m-1"><i class="fas fa-user-graduate"></i> Quản lý sinh viên</a>
+                <a href="{{ url_for('admin_bp.lecturers_management') }}" class="btn btn-primary m-1"><i class="fas fa-chalkboard-teacher"></i> Quản lý giảng viên</a>
+                <a href="{{ url_for('admin_bp.companies_management') }}" class="btn btn-primary m-1"><i class="fas fa-building"></i> Quản lý doanh nghiệp</a>
+                <a href="{{ url_for('admin_bp.lecturer_assignment') }}" class="btn btn-primary m-1"><i class="fas fa-users"></i> Phân công giảng viên</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">3. Quản lý đợt thực tập</h3></div>
+            <div class="card-body">
+                <a href="{{ url_for('admin_bp.periods_management') }}" class="btn btn-success m-1"><i class="fas fa-calendar-alt"></i> Quản lý đợt thực tập</a>
+                <a href="{{ url_for('admin_bp.periods_schedule') }}" class="btn btn-success m-1"><i class="fas fa-clock"></i> Cài đặt thời gian</a>
+                <a href="{{ url_for('admin_bp.periods_status') }}" class="btn btn-success m-1"><i class="fas fa-sync"></i> Kích hoạt / Đóng đợt</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">4. Duyệt vị trí từ doanh nghiệp</h3></div>
+            <div class="card-body">
+                <a href="{{ url_for('admin_bp.company_positions') }}" class="btn btn-danger m-1"><i class="fas fa-list"></i> Xem danh sách vị trí</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">5. Quản lý biểu mẫu & thông báo</h3></div>
+            <div class="card-body">
+                <a href="{{ url_for('admin_bp.forms_management') }}" class="btn btn-info m-1"><i class="fas fa-file-alt"></i> Quản lý biểu mẫu</a>
+                <a href="{{ url_for('admin_bp.notifications_management') }}" class="btn btn-info m-1"><i class="fas fa-bell"></i> Quản lý thông báo</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

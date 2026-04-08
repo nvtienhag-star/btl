@@ -1,0 +1,67 @@
+{% extends 'lecturer/base.html' %}
+{% set active_page = 'reports' %}
+{% block title %}Báo cáo thực tập | Quản lý Thực tập{% endblock %}
+{% block page_title %}Quản lý báo cáo thực tập{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Báo cáo thực tập</li>{% endblock %}
+{% block content %}
+<div class="row">
+    {% for report in reports %}
+    <div class="col-md-12">
+        <div class="card card-outline card-primary">
+            <div class="card-header">
+                <h3 class="card-title">{{ report.title }}</h3>
+                <div class="card-tools">
+                    <span class="badge badge-warning">Chờ duyệt</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <p><strong>Sinh viên:</strong> {{ report.student_name }} ({{ report.student_id }}) - {{ report.class_name }}</p>
+                        <p><strong>Doanh nghiệp:</strong> {{ report.company_name }}</p>
+                        <p><strong>Vị trí:</strong> {{ report.position_title }}</p>
+                        <p><strong>Loại báo cáo:</strong> {{ 'Báo cáo tuần ' ~ report.report_week if report.report_type == 'weekly' else 'Báo cáo cuối kỳ' }}</p>
+                        <p><strong>Thời gian nộp:</strong> {{ report.submitted_date }}</p>
+                        <hr>
+                        <p><strong>Nội dung:</strong></p>
+                        <div class="border rounded p-3 bg-light">{{ report.content if report.content else 'Không có nội dung hiển thị' }}</div>
+                        {% if report.file_path %}
+                        <p class="mt-3 mb-0">
+                            <strong>File đính kèm:</strong>
+                            <span class="text-muted">{{ report.file_path.split('/')[-1] }}</span>
+                            <a href="{{ report.file_path }}" target="_blank" class="btn btn-sm btn-primary ml-2">
+                                <i class="fas fa-eye"></i> Xem file
+                            </a>
+                            <a href="{{ report.file_path }}" download class="btn btn-sm btn-success ml-1">
+                                <i class="fas fa-download"></i> Tải xuống
+                            </a>
+                        </p>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-4">
+                        <form method="POST" action="{{ url_for('lecturer_bp.approve_report', report_id=report.report_id) }}" class="mb-3">
+                            <div class="form-group">
+                                <label>Nhận xét khi duyệt</label>
+                                <textarea name="feedback" class="form-control" rows="4" placeholder="Nhập góp ý cho sinh viên..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-success btn-block"><i class="fas fa-check"></i> Đánh dấu đạt</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('lecturer_bp.request_revision', report_id=report.report_id) }}">
+                            <div class="form-group">
+                                <label>Nhận xét yêu cầu sửa</label>
+                                <textarea name="feedback" class="form-control" rows="4" placeholder="Nhập nội dung cần chỉnh sửa..." required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-danger btn-block"><i class="fas fa-pen"></i> Cần sửa / Nộp lại</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="alert alert-info mb-0">Hiện chưa có báo cáo nào chờ giảng viên xử lý.</div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

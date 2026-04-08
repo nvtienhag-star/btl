@@ -1,0 +1,47 @@
+﻿{% extends 'admin/base.html' %}
+
+{% block title %}Danh sách vị trí chờ duyệt{% endblock %}
+{% block page_title %}Duyệt vị trí từ doanh nghiệp{% endblock %}
+{% block breadcrumb %}Duyệt vị trí{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Danh sách vị trí chờ duyệt</h3>
+    </div>
+    <div class="card-body table-responsive p-0">
+        <table class="table table-hover text-nowrap">
+            <thead>
+                <tr>
+                    <th>Mã vị trí</th>
+                    <th>Tiêu đề</th>
+                    <th>Doanh nghiệp</th>
+                    <th>Đợt thực tập</th>
+                    <th>Ngày tạo</th>
+                    <th>Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for position in positions %}
+                <tr>
+                    <td>{{ position.position_id }}</td>
+                    <td>{{ position.position_title or 'Vị trí thực tập' }}</td>
+                    <td>{{ position.company_name or 'Chưa cập nhật' }}</td>
+                    <td>{{ position.period_name or 'Chưa cập nhật' }}</td>
+                    <td>{{ position.created_date or '' }}</td>
+                    <td>
+                        <a href="{{ url_for('admin_bp.company_position_detail', position_id=position.position_id) }}" class="btn btn-info btn-sm">
+                            <i class="fas fa-search"></i> Xem chi tiết
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted">Chưa có vị trí cần duyệt.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

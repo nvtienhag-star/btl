@@ -1,0 +1,1322 @@
+-- =====================================================
+-- STORED PROCEDURES FOR INTERNSHIP MANAGEMENT SYSTEM
+-- Khoa An toàn thông tin
+-- =====================================================
+
+USE internship_management;
+
+-- =====================================================
+-- 1. PROCEDURE ĐĂNG NHẬP
+-- =====================================================
+
+DELIMITER $$
+
+-- Đăng nhập sinh viên
+CREATE PROCEDURE sp_Student_Login(
+    IN p_student_id VARCHAR(20),
+    IN p_password VARCHAR(100)
+)
+BEGIN
+    SELECT student_id, student_name, student_email, class_name, 
+           'student' as user_type
+    FROM Student
+    WHERE student_id = p_student_id AND password = p_password;
+END$$
+
+-- Đăng nhập giảng viên
+CREATE PROCEDURE sp_Lecturer_Login(
+    IN p_lecturer_id VARCHAR(20),
+    IN p_password VARCHAR(100)
+)
+BEGIN
+    SELECT lecturer_id, lecturer_name, lecturer_email, lecturer_faculty, 
+           'lecturer' as user_type
+    FROM Lecturer
+    WHERE lecturer_id = p_lecturer_id AND password = p_password;
+END$$
+
+-- Đăng nhập admin
+CREATE PROCEDURE sp_Admin_Login(
+    IN p_admin_id VARCHAR(20),
+    IN p_password VARCHAR(100)
+)
+BEGIN
+    SELECT admin_id, admin_name, 'admin' as user_type
+    FROM Admin
+    WHERE admin_id = p_admin_id AND password = p_password;
+END$$
+
+-- Đăng nhập doanh nghiệp
+CREATE PROCEDURE sp_Company_Login(
+    IN p_company_id VARCHAR(20),
+    IN p_password VARCHAR(100)
+)
+BEGIN
+    SELECT company_id, company_name, company_email, 'company' as user_type
+    FROM Company
+    WHERE company_id = p_company_id AND password = p_password AND status = 'active';
+END$$
+
+-- Đổi mật khẩu sinh viên
+CREATE PROCEDURE sp_Student_ChangePassword(
+    IN p_student_id VARCHAR(20),
+    IN p_old_password VARCHAR(100),
+    IN p_new_password VARCHAR(100)
+)
+BEGIN
+    DECLARE v_count INT;
+    
+    SELECT COUNT(*) INTO v_count
+    FROM Student
+    WHERE student_id = p_student_id AND password = p_old_password;
+    
+    IF v_count > 0 THEN
+        UPDATE Student SET password = p_new_password
+        WHERE student_id = p_student_id;
+        SELECT 1 as success, 'Đổi mật khẩu thành công!' as message;
+    ELSE
+        SELECT 0 as success, 'Mật khẩu cũ không đúng!' as message;
+    END IF;
+END$$
+
+-- Đổi mật khẩu giảng viên
+CREATE PROCEDURE sp_Lecturer_ChangePassword(
+    IN p_lecturer_id VARCHAR(20),
+    IN p_old_password VARCHAR(100),
+    IN p_new_password VARCHAR(100)
+)
+BEGIN
+    DECLARE v_count INT;
+    
+    SELECT COUNT(*) INTO v_count
+    FROM Lecturer
+    WHERE lecturer_id = p_lecturer_id AND password = p_old_password;
+    
+    IF v_count > 0 THEN
+        UPDATE Lecturer SET password = p_new_password
+        WHERE lecturer_id = p_lecturer_id;
+        SELECT 1 as success, 'Đổi mật khẩu thành công!' as message;
+    ELSE
+        SELECT 0 as success, 'Mật khẩu cũ không đúng!' as message;
+    END IF;
+END$$
+
+-- Đổi mật khẩu doanh nghiệp
+CREATE PROCEDURE sp_Company_ChangePassword(
+    IN p_company_id VARCHAR(20),
+    IN p_old_password VARCHAR(100),
+    IN p_new_password VARCHAR(100)
+)
+BEGIN
+    DECLARE v_count INT;
+    
+    SELECT COUNT(*) INTO v_count
+    FROM Company
+    WHERE company_id = p_company_id AND password = p_old_password;
+    
+    IF v_count > 0 THEN
+        UPDATE Company SET password = p_new_password
+        WHERE company_id = p_company_id;
+        SELECT 1 as success, 'Đổi mật khẩu thành công!' as message;
+    ELSE
+        SELECT 0 as success, 'Mật khẩu cũ không đúng!' as message;
+    END IF;
+END$$
+
+-- Đổi mật khẩu admin
+CREATE PROCEDURE sp_Admin_ChangePassword(
+    IN p_admin_id VARCHAR(20),
+    IN p_old_password VARCHAR(100),
+    IN p_new_password VARCHAR(100)
+)
+BEGIN
+    DECLARE v_count INT;
+    
+    SELECT COUNT(*) INTO v_count
+    FROM Admin
+    WHERE admin_id = p_admin_id AND password = p_old_password;
+    
+    IF v_count > 0 THEN
+        UPDATE Admin SET password = p_new_password
+        WHERE admin_id = p_admin_id;
+        SELECT 1 as success, 'Đổi mật khẩu thành công!' as message;
+    ELSE
+        SELECT 0 as success, 'Mật khẩu cũ không đúng!' as message;
+    END IF;
+END$$
+
+-- =====================================================
+-- 2. PROCEDURE CHO SINH VIÊN
+-- =====================================================
+
+-- Lấy thông tin cá nhân sinh viên
+CREATE PROCEDURE sp_Student_GetProfile(
+    IN p_student_id VARCHAR(20)
+)
+BEGIN
+    SELECT student_id, student_name, student_email, student_phone,
+           student_gender, student_bd, student_address, class_name, cpa
+    FROM Student
+    WHERE student_id = p_student_id;
+END$$
+
+-- Lấy danh sách đợt thực tập đang mở
+CREATE PROCEDURE sp_Student_GetActivePeriods()
+BEGIN
+    SELECT period_id, period_name, semester, academic_year,
+           DATE_FORMAT(registration_start_date, '%d/%m/%Y') as reg_start,
+           DATE_FORMAT(registration_end_date, '%d/%m/%Y') as reg_end,
+           DATE_FORMAT(internship_start_date, '%d/%m/%Y') as intern_start,
+           DATE_FORMAT(internship_end_date, '%d/%m/%Y') as intern_end,
+           description
+    FROM Internship_Period 
+    WHERE is_active = TRUE 
+      AND CURDATE() BETWEEN registration_start_date AND registration_end_date
+    ORDER BY registration_start_date;
+END$$
+
+-- Lấy danh sách tất cả đợt thực tập (cả đã đóng)
+CREATE PROCEDURE sp_Student_GetAllPeriods()
+BEGIN
+    SELECT period_id, period_name, semester, academic_year,
+           DATE_FORMAT(registration_start_date, '%d/%m/%Y') as reg_start,
+           DATE_FORMAT(registration_end_date, '%d/%m/%Y') as reg_end,
+           is_active
+    FROM Internship_Period 
+    ORDER BY period_id DESC;
+END$$
+
+-- Lấy danh sách vị trí thực tập theo đợt
+CREATE PROCEDURE sp_Student_GetPositionsByPeriod(
+    IN p_period_id VARCHAR(20)
+)
+BEGIN
+    SELECT ip.position_id, ip.position_title, ip.description, ip.requirements,
+           ip.benefits, ip.max_students, ip.current_students, ip.location,
+           ip.working_hours, ip.salary,
+           c.company_name, c.company_id,
+           (ip.max_students - ip.current_students) as slots_left,
+           ip.status
+    FROM Internship_Position ip
+    JOIN Company c ON ip.company_id = c.company_id
+    WHERE ip.period_id = p_period_id AND ip.status = 'approved'
+    ORDER BY ip.created_at DESC;
+END$$
+
+-- Lấy chi tiết một vị trí
+CREATE PROCEDURE sp_Student_GetPositionDetail(
+    IN p_position_id VARCHAR(20)
+)
+BEGIN
+    SELECT ip.position_id, ip.position_title, ip.description, ip.requirements,
+           ip.benefits, ip.max_students, ip.current_students, 
+           (ip.max_students - ip.current_students) AS slots_left,  -- THÊM DÒNG NÀY
+           ip.location, ip.working_hours, ip.salary, ip.status,
+           c.company_name, c.company_id, c.company_address, c.company_phone,
+           c.company_email, c.field_of_activity,
+           l.lecturer_name, l.lecturer_email
+    FROM Internship_Position ip
+    JOIN Company c ON ip.company_id = c.company_id
+    LEFT JOIN Lecturer l ON ip.lecturer_id = l.lecturer_id
+    WHERE ip.position_id = p_position_id;
+END$$
+
+-- Đăng ký thực tập
+CREATE PROCEDURE sp_Student_Register(
+    IN p_student_id VARCHAR(20),
+    IN p_position_id VARCHAR(20),
+    IN p_notes TEXT
+)
+BEGIN
+    DECLARE v_exists INT;
+    DECLARE v_slots INT;
+    DECLARE v_max INT;
+    
+    -- Kiểm tra đã đăng ký chưa
+    SELECT COUNT(*) INTO v_exists
+    FROM Internship_Registration
+    WHERE student_id = p_student_id AND position_id = p_position_id;
+    
+    IF v_exists > 0 THEN
+        SELECT 0 as success, 'Bạn đã đăng ký vị trí này rồi!' as message;
+    ELSE
+        -- Kiểm tra còn chỗ không
+        SELECT current_students, max_students INTO v_slots, v_max
+        FROM Internship_Position
+        WHERE position_id = p_position_id;
+        
+        IF v_slots >= v_max THEN
+            SELECT 0 as success, 'Vị trí này đã hết chỗ!' as message;
+        ELSE
+            INSERT INTO Internship_Registration (student_id, position_id, notes, status)
+            VALUES (p_student_id, p_position_id, p_notes, 'pending');
+            
+            SELECT 1 as success, 'Đăng ký thành công! Đang chờ giảng viên duyệt.' as message;
+        END IF;
+    END IF;
+END$$
+
+-- Hủy đăng ký
+CREATE PROCEDURE sp_Student_CancelRegistration(
+    IN p_registration_id INT,
+    IN p_student_id VARCHAR(20)
+)
+BEGIN
+    DELETE FROM Internship_Registration
+    WHERE registration_id = p_registration_id 
+      AND student_id = p_student_id 
+      AND status = 'pending';
+    
+    IF ROW_COUNT() > 0 THEN
+        SELECT 1 as success, 'Hủy đăng ký thành công!' as message;
+    ELSE
+        SELECT 0 as success, 'Không thể hủy đăng ký này!' as message;
+    END IF;
+END$$
+
+-- Lấy trạng thái đăng ký
+CREATE PROCEDURE sp_Student_GetRegistrationStatus(
+    IN p_student_id VARCHAR(20)
+)
+BEGIN
+    SELECT ir.registration_id, 
+           ir.status, 
+           DATE_FORMAT(ir.register_date, '%d/%m/%Y %H:%i') as register_date,
+           DATE_FORMAT(ir.approved_date, '%d/%m/%Y %H:%i') as approved_date,
+           ip.position_title, 
+           c.company_name,
+           ip.position_id,           -- THÊM DÒNG NÀY (QUAN TRỌNG)
+           ir.notes, 
+           ir.rejection_reason,
+           CASE 
+               WHEN ir.status = 'pending' THEN 'Đang chờ duyệt'
+               WHEN ir.status = 'approved' THEN 'Đã được duyệt'
+               WHEN ir.status = 'rejected' THEN 'Bị từ chối'
+               WHEN ir.status = 'cancelled' THEN 'Đã hủy'
+           END as status_text
+    FROM Internship_Registration ir
+    JOIN Internship_Position ip ON ir.position_id = ip.position_id
+    JOIN Company c ON ip.company_id = c.company_id
+    WHERE ir.student_id = p_student_id
+    ORDER BY ir.register_date DESC;
+END$$
+
+-- Lấy danh sách báo cáo
+CREATE PROCEDURE sp_Student_GetReports(
+    IN p_student_id VARCHAR(20)
+)
+BEGIN
+    SELECT r.report_id, r.report_type, r.report_week, r.title,
+           DATE_FORMAT(r.submitted_date, '%d/%m/%Y %H:%i') as submitted_date,
+           r.status, r.lecturer_feedback, r.file_path,
+           CASE 
+               WHEN r.status = 'submitted' THEN 'Đã nộp - Chờ duyệt'
+               WHEN r.status = 'approved' THEN 'Đã duyệt'
+               WHEN r.status = 'rejected' THEN 'Cần chỉnh sửa'
+           END as status_text,
+           ip.position_title
+    FROM Internship_Report r
+    JOIN Internship_Position ip ON r.position_id = ip.position_id
+    WHERE r.student_id = p_student_id
+    ORDER BY r.submitted_date DESC;
+END$$
+
+-- Nộp báo cáo
+CREATE PROCEDURE sp_Student_SubmitReport(
+    IN p_student_id VARCHAR(20),
+    IN p_position_id VARCHAR(20),
+    IN p_report_type VARCHAR(20),
+    IN p_report_week INT,
+    IN p_title VARCHAR(200),
+    IN p_content TEXT,
+    IN p_file_path VARCHAR(255)
+)
+BEGIN
+    INSERT INTO Internship_Report (student_id, position_id, report_type, report_week, 
+                                   title, content, file_path, status)
+    VALUES (p_student_id, p_position_id, p_report_type, p_report_week,
+            p_title, p_content, p_file_path, 'submitted');
+    
+    SELECT LAST_INSERT_ID() as report_id, 1 as success, 'Nộp báo cáo thành công!' as message;
+END$$
+
+-- Sửa báo cáo
+CREATE PROCEDURE sp_Student_UpdateReport(
+    IN p_report_id INT,
+    IN p_student_id VARCHAR(20),
+    IN p_title VARCHAR(200),
+    IN p_content TEXT,
+    IN p_file_path VARCHAR(255)
+)
+BEGIN
+    UPDATE Internship_Report 
+    SET title = p_title, content = p_content, file_path = p_file_path,
+        status = 'submitted', submitted_date = NOW()
+    WHERE report_id = p_report_id AND student_id = p_student_id AND status = 'rejected';
+    
+    IF ROW_COUNT() > 0 THEN
+        SELECT 1 as success, 'Cập nhật báo cáo thành công!' as message;
+    ELSE
+        SELECT 0 as success, 'Không thể sửa báo cáo này!' as message;
+    END IF;
+END$$
+
+-- Lấy kết quả thực tập
+CREATE PROCEDURE sp_Student_GetResult(
+    IN p_student_id VARCHAR(20)
+)
+BEGIN
+    SELECT ir.lecturer_score, 
+           ir.company_score, 
+           ir.final_score,
+           ir.lecturer_feedback, 
+           ir.company_feedback,
+           ip.position_title, 
+           c.company_name,
+           per.internship_start_date,   -- Lấy từ bảng Internship_Period (per)
+           per.internship_end_date      -- Lấy từ bảng Internship_Period (per)
+    FROM Internship_Result ir
+    JOIN Internship_Position ip ON ir.position_id = ip.position_id
+    JOIN Company c ON ip.company_id = c.company_id
+    JOIN Internship_Period per ON ip.period_id = per.period_id   -- THÊM JOIN NÀY
+    WHERE ir.student_id = p_student_id;
+END$$
+
+-- Lấy nhận xét từ giảng viên và doanh nghiệp
+CREATE PROCEDURE sp_Student_GetFeedbacks(
+    IN p_student_id VARCHAR(20)
+)
+BEGIN
+    SELECT ir.lecturer_feedback, ir.company_feedback,
+           DATE_FORMAT(ir.updated_at, '%d/%m/%Y') as feedback_date,
+           ip.position_title, c.company_name,
+           l.lecturer_name
+    FROM Internship_Result ir
+    JOIN Internship_Position ip ON ir.position_id = ip.position_id
+    JOIN Company c ON ip.company_id = c.company_id
+    LEFT JOIN Lecturer l ON ip.lecturer_id = l.lecturer_id
+    WHERE ir.student_id = p_student_id
+      AND (ir.lecturer_feedback IS NOT NULL OR ir.company_feedback IS NOT NULL);
+END$$
+
+-- Lấy lịch thực tập (deadline)
+CREATE PROCEDURE sp_Student_GetSchedule(
+    IN p_student_id VARCHAR(20)
+)
+BEGIN
+    SELECT ip.position_title, 
+           c.company_name,
+           per.internship_start_date,
+           per.internship_end_date,
+           DATE_FORMAT(per.internship_start_date, '%d/%m/%Y') AS start_date,
+           DATE_FORMAT(per.internship_end_date, '%d/%m/%Y') AS end_date,
+           ip.working_hours,
+           'Thứ 7 hàng tuần' AS report_deadline,
+           DATE_FORMAT(per.internship_end_date, '%d/%m/%Y') AS final_report_deadline,
+           -- Tính số tuần thực tập
+           TIMESTAMPDIFF(WEEK, per.internship_start_date, per.internship_end_date) AS total_weeks
+    FROM Internship_Registration ir
+    INNER JOIN Internship_Position ip ON ir.position_id = ip.position_id
+    INNER JOIN Company c ON ip.company_id = c.company_id
+    INNER JOIN Internship_Period per ON ip.period_id = per.period_id
+    WHERE ir.student_id = p_student_id 
+      AND ir.status = 'approved'
+    ORDER BY per.is_active DESC, per.internship_start_date DESC
+    LIMIT 1;
+END$$
+
+-- =====================================================
+-- 3. PROCEDURE CHO GIẢNG VIÊN
+-- =====================================================
+
+-- Lấy thông tin cá nhân giảng viên
+CREATE PROCEDURE sp_Lecturer_GetProfile(
+    IN p_lecturer_id VARCHAR(20)
+)
+BEGIN
+    SELECT lecturer_id, lecturer_name, lecturer_email, lecturer_phone,
+           lecturer_faculty
+    FROM Lecturer
+    WHERE lecturer_id = p_lecturer_id;
+END$$
+
+-- Lấy danh sách sinh viên được phân công
+-- Lấy danh sách sinh viên được phân công
+CREATE PROCEDURE sp_Lecturer_GetStudents(
+    IN p_lecturer_id VARCHAR(20)
+)
+BEGIN
+    SELECT
+        t.student_id,
+        t.student_name,
+        t.class_name,
+        t.cpa,
+        t.student_email,
+        t.student_phone,
+        t.position_title,
+        t.company_name,
+        t.position_id,
+        t.start_date,
+        t.end_date,
+        t.lecturer_score,
+        t.company_score,
+        t.final_score,
+        t.status
+    FROM (
+        SELECT DISTINCT
+               s.student_id,
+               s.student_name,
+               s.class_name,
+               s.cpa,
+               s.student_email,
+               s.student_phone,
+               ip.position_title,
+               c.company_name,
+               ip.position_id,
+               DATE_FORMAT(per.internship_start_date, '%d/%m/%Y') AS start_date,
+               DATE_FORMAT(per.internship_end_date, '%d/%m/%Y') AS end_date,
+               per.internship_start_date AS sort_start_date,
+               ir.lecturer_score,
+               ir.company_score,
+               ir.final_score,
+               CASE 
+                   WHEN ir.final_score IS NOT NULL THEN 'Đã hoàn thành'
+                   WHEN ir.lecturer_score IS NOT NULL THEN 'Đã chấm điểm'
+                   ELSE 'Đang thực tập'
+               END AS status
+        FROM Internship_Position ip
+        JOIN Internship_Registration reg ON ip.position_id = reg.position_id
+        JOIN Student s ON reg.student_id = s.student_id
+        JOIN Internship_Period per ON ip.period_id = per.period_id
+        LEFT JOIN Company c ON ip.company_id = c.company_id
+        LEFT JOIN Internship_Result ir
+               ON s.student_id = ir.student_id
+              AND ip.position_id = ir.position_id
+        WHERE ip.lecturer_id = p_lecturer_id
+          AND reg.status = 'approved'
+    ) t
+    ORDER BY t.sort_start_date DESC, t.student_name ASC;
+END$$
+
+
+
+-- Tìm kiếm sinh viên
+
+CREATE PROCEDURE sp_Lecturer_SearchStudents(
+    IN p_lecturer_id VARCHAR(20),
+    IN p_keyword VARCHAR(100)
+)
+BEGIN
+    SELECT
+        t.student_id,
+        t.student_name,
+        t.class_name,
+        t.cpa,
+        t.student_email,
+        t.student_phone,
+        t.position_title,
+        t.company_name,
+        t.position_id,
+        t.start_date,
+        t.end_date,
+        t.lecturer_score,
+        t.company_score,
+        t.final_score,
+        t.lecturer_feedback,
+        t.status
+    FROM (
+        SELECT DISTINCT
+               s.student_id,
+               s.student_name,
+               s.class_name,
+               s.cpa,
+               s.student_email,
+               s.student_phone,
+               ip.position_title,
+               c.company_name,
+               ip.position_id,
+               DATE_FORMAT(per.internship_start_date, '%d/%m/%Y') AS start_date,
+               DATE_FORMAT(per.internship_end_date, '%d/%m/%Y') AS end_date,
+               per.internship_start_date AS sort_start_date,
+               ir.lecturer_score,
+               ir.company_score,
+               ir.final_score,
+               ir.lecturer_feedback,
+               CASE
+                   WHEN ir.final_score IS NOT NULL THEN 'Đã hoàn thành'
+                   WHEN ir.lecturer_score IS NOT NULL THEN 'Đã chấm điểm'
+                   ELSE 'Đang thực tập'
+               END AS status
+        FROM Internship_Position ip
+        JOIN Internship_Registration reg ON ip.position_id = reg.position_id
+        JOIN Student s ON reg.student_id = s.student_id
+        JOIN Internship_Period per ON ip.period_id = per.period_id
+        LEFT JOIN Company c ON ip.company_id = c.company_id
+        LEFT JOIN Internship_Result ir
+               ON s.student_id = ir.student_id
+              AND ip.position_id = ir.position_id
+        WHERE ip.lecturer_id = p_lecturer_id
+          AND reg.status = 'approved'
+          AND (
+                s.student_id LIKE CONCAT('%', p_keyword, '%')
+             OR s.student_name LIKE CONCAT('%', p_keyword, '%')
+             OR s.class_name LIKE CONCAT('%', p_keyword, '%')
+          )
+    ) t
+    ORDER BY t.sort_start_date DESC, t.student_name ASC;
+END$$
+
+
+-- Lấy chi tiết sinh viên
+CREATE PROCEDURE sp_Lecturer_GetStudentDetail(
+    IN p_lecturer_id VARCHAR(20),
+    IN p_student_id VARCHAR(20)
+)
+BEGIN
+    SELECT s.student_id, s.student_name, s.class_name, s.cpa,
+           s.student_email, s.student_phone, s.student_address,
+           ip.position_title, ip.description as position_description,
+           c.company_name, c.company_address, c.company_phone,
+           DATE_FORMAT(per.internship_start_date, '%d/%m/%Y') as start_date,
+           DATE_FORMAT(per.internship_end_date, '%d/%m/%Y') as end_date,
+           ir.lecturer_score, ir.company_score, ir.final_score,
+           ir.lecturer_feedback, ir.company_feedback
+    FROM Internship_Position ip
+    JOIN Internship_Registration reg ON ip.position_id = reg.position_id
+    JOIN Student s ON reg.student_id = s.student_id
+    JOIN Internship_Period per ON ip.period_id = per.period_id
+    LEFT JOIN Company c ON ip.company_id = c.company_id
+    LEFT JOIN Internship_Result ir
+           ON s.student_id = ir.student_id
+          AND ip.position_id = ir.position_id
+    WHERE ip.lecturer_id = p_lecturer_id 
+      AND reg.status = 'approved'
+      AND s.student_id = p_student_id
+    ORDER BY per.internship_start_date DESC, reg.approved_date DESC
+    LIMIT 1;
+END$$
+
+
+-- Lấy danh sách đăng ký chờ duyệt
+CREATE PROCEDURE sp_Lecturer_GetPendingRegistrations(
+    IN p_lecturer_id VARCHAR(20)
+)
+BEGIN
+    SELECT reg.registration_id, 
+           DATE_FORMAT(reg.register_date, '%d/%m/%Y %H:%i') as register_date,
+           reg.notes,
+           s.student_id, s.student_name, s.class_name, s.cpa,
+           s.student_email, s.student_phone,
+           ip.position_title, ip.position_id,
+           c.company_name
+    FROM Internship_Registration reg
+    JOIN Internship_Position ip ON reg.position_id = ip.position_id
+    JOIN Student s ON reg.student_id = s.student_id
+    JOIN Company c ON ip.company_id = c.company_id
+    WHERE ip.lecturer_id = p_lecturer_id AND reg.status = 'pending'
+    ORDER BY reg.register_date;
+END$$
+
+-- Duyệt đăng ký
+CREATE PROCEDURE sp_Lecturer_ApproveRegistration(
+    IN p_registration_id INT,
+    IN p_status VARCHAR(20),
+    IN p_rejection_reason TEXT
+)
+BEGIN
+    DECLARE v_student_id VARCHAR(20);
+    DECLARE v_position_id VARCHAR(20);
+    
+    SELECT student_id, position_id INTO v_student_id, v_position_id
+    FROM Internship_Registration
+    WHERE registration_id = p_registration_id;
+    
+    IF p_status = 'approved' THEN
+        UPDATE Internship_Registration 
+        SET status = 'approved', approved_date = NOW()
+        WHERE registration_id = p_registration_id;
+        
+        UPDATE Internship_Position 
+        SET current_students = current_students + 1
+        WHERE position_id = v_position_id;
+        
+        INSERT INTO Internship_Result (student_id, position_id)
+        VALUES (v_student_id, v_position_id);
+        
+        SELECT 1 as success, 'Đã duyệt đăng ký!' as message;
+    ELSE
+        UPDATE Internship_Registration 
+        SET status = 'rejected', rejection_reason = p_rejection_reason
+        WHERE registration_id = p_registration_id;
+        
+        SELECT 1 as success, 'Đã từ chối đăng ký!' as message;
+    END IF;
+END$$
+
+-- Lấy danh sách báo cáo cần duyệt
+CREATE PROCEDURE sp_Lecturer_GetPendingReports(
+    IN p_lecturer_id VARCHAR(20)
+)
+BEGIN
+    SELECT r.report_id, r.report_type, r.report_week, r.title,
+           DATE_FORMAT(r.submitted_date, '%d/%m/%Y %H:%i') as submitted_date,
+           r.file_path, r.content,
+           s.student_id, s.student_name, s.class_name,
+           ip.position_title, c.company_name
+    FROM Internship_Report r
+    JOIN Internship_Position ip ON r.position_id = ip.position_id
+    JOIN Student s ON r.student_id = s.student_id
+    JOIN Company c ON ip.company_id = c.company_id
+    WHERE ip.lecturer_id = p_lecturer_id AND r.status = 'submitted'
+    ORDER BY r.submitted_date;
+END$$
+
+-- Duyệt báo cáo
+CREATE PROCEDURE sp_Lecturer_ApproveReport(
+    IN p_report_id INT,
+    IN p_status VARCHAR(20),
+    IN p_feedback TEXT
+)
+BEGIN
+    UPDATE Internship_Report 
+    SET status = p_status, lecturer_feedback = p_feedback, feedback_date = NOW()
+    WHERE report_id = p_report_id;
+    
+    SELECT 1 as success, 'Đã xử lý báo cáo!' as message;
+END$$
+
+-- Nhập điểm học thuật
+CREATE PROCEDURE sp_Lecturer_UpdateScore(
+    IN p_student_id VARCHAR(20),
+    IN p_position_id VARCHAR(20),
+    IN p_lecturer_score DECIMAL(4,1),
+    IN p_feedback TEXT
+)
+BEGIN
+    UPDATE Internship_Result 
+    SET lecturer_score = p_lecturer_score, lecturer_feedback = p_feedback
+    WHERE student_id = p_student_id AND position_id = p_position_id;
+    
+    SELECT 1 as success, 'Đã cập nhật điểm!' as message;
+END$$
+
+-- Lấy danh sách biểu mẫu
+CREATE PROCEDURE sp_Lecturer_GetDocuments()
+BEGIN
+    SELECT document_id, title, description, file_path, file_type,
+           DATE_FORMAT(created_at, '%d/%m/%Y') as created_date
+    FROM Document
+    ORDER BY created_at DESC;
+END$$
+
+-- =====================================================
+-- 4. PROCEDURE CHO ADMIN
+-- =====================================================
+
+-- Lấy thống kê tổng quan
+CREATE PROCEDURE sp_Admin_GetDashboardStats()
+BEGIN
+    SELECT 
+        (SELECT COUNT(*) FROM Student) as total_students,
+        (SELECT COUNT(*) FROM Lecturer) as total_lecturers,
+        (SELECT COUNT(*) FROM Company WHERE status = 'active') as total_companies,
+        (SELECT COUNT(*) FROM Internship_Period WHERE is_active = TRUE) as active_periods,
+        (SELECT COUNT(*) FROM Internship_Position WHERE status = 'pending') as pending_positions,
+        (SELECT COUNT(*) FROM Internship_Registration WHERE status = 'pending') as pending_registrations,
+        (SELECT COUNT(*) FROM Internship_Report WHERE status = 'submitted') as pending_reports;
+END$$
+
+-- Quản lý sinh viên: Lấy tất cả
+CREATE PROCEDURE sp_Admin_GetAllStudents()
+BEGIN
+    SELECT student_id, student_name, student_email, student_phone,
+           class_name, cpa, 
+           DATE_FORMAT(created_at, '%d/%m/%Y') as created_date
+    FROM Student
+    ORDER BY student_id;
+END$$
+
+-- Quản lý sinh viên: Thêm mới
+CREATE PROCEDURE sp_Admin_AddStudent(
+    IN p_student_id VARCHAR(20),
+    IN p_student_name VARCHAR(100),
+    IN p_student_email VARCHAR(100),
+    IN p_student_phone VARCHAR(20),
+    IN p_class_name VARCHAR(50),
+    IN p_cpa DECIMAL(3,2)
+)
+BEGIN
+    INSERT INTO Student (student_id, student_name, student_email, student_phone, 
+                         class_name, cpa, password)
+    VALUES (p_student_id, p_student_name, p_student_email, p_student_phone,
+            p_class_name, p_cpa, '123');
+    
+    SELECT 1 as success, 'Thêm sinh viên thành công!' as message;
+END$$
+
+-- Quản lý sinh viên: Cập nhật
+CREATE PROCEDURE sp_Admin_UpdateStudent(
+    IN p_student_id VARCHAR(20),
+    IN p_student_name VARCHAR(100),
+    IN p_student_email VARCHAR(100),
+    IN p_student_phone VARCHAR(20),
+    IN p_class_name VARCHAR(50),
+    IN p_cpa DECIMAL(3,2)
+)
+BEGIN
+    UPDATE Student 
+    SET student_name = p_student_name, student_email = p_student_email,
+        student_phone = p_student_phone, class_name = p_class_name, cpa = p_cpa
+    WHERE student_id = p_student_id;
+    
+    SELECT 1 as success, 'Cập nhật sinh viên thành công!' as message;
+END$$
+
+-- Quản lý sinh viên: Xóa
+CREATE PROCEDURE sp_Admin_DeleteStudent(
+    IN p_student_id VARCHAR(20)
+)
+BEGIN
+    DELETE FROM Student WHERE student_id = p_student_id;
+    SELECT 1 as success, 'Xóa sinh viên thành công!' as message;
+END$$
+
+-- Quản lý giảng viên: Lấy tất cả
+CREATE PROCEDURE sp_Admin_GetAllLecturers()
+BEGIN
+    SELECT lecturer_id, lecturer_name, lecturer_email, lecturer_phone,
+           lecturer_faculty,
+           DATE_FORMAT(created_at, '%d/%m/%Y') as created_date
+    FROM Lecturer
+    ORDER BY lecturer_id;
+END$$
+
+-- Quản lý giảng viên: Thêm mới
+CREATE PROCEDURE sp_Admin_AddLecturer(
+    IN p_lecturer_id VARCHAR(20),
+    IN p_lecturer_name VARCHAR(100),
+    IN p_lecturer_email VARCHAR(100),
+    IN p_lecturer_phone VARCHAR(20),
+    IN p_lecturer_faculty VARCHAR(100)
+)
+BEGIN
+    INSERT INTO Lecturer (lecturer_id, lecturer_name, lecturer_email, lecturer_phone, 
+                          lecturer_faculty, password)
+    VALUES (p_lecturer_id, p_lecturer_name, p_lecturer_email, p_lecturer_phone,
+            p_lecturer_faculty, '123');
+    
+    SELECT 1 as success, 'Thêm giảng viên thành công!' as message;
+END$$
+
+-- Quản lý giảng viên: Cập nhật
+CREATE PROCEDURE sp_Admin_UpdateLecturer(
+    IN p_lecturer_id VARCHAR(20),
+    IN p_lecturer_name VARCHAR(100),
+    IN p_lecturer_email VARCHAR(100),
+    IN p_lecturer_phone VARCHAR(20),
+    IN p_lecturer_faculty VARCHAR(100)
+)
+BEGIN
+    UPDATE Lecturer 
+    SET lecturer_name = p_lecturer_name, lecturer_email = p_lecturer_email,
+        lecturer_phone = p_lecturer_phone, lecturer_faculty = p_lecturer_faculty
+    WHERE lecturer_id = p_lecturer_id;
+    
+    SELECT 1 as success, 'Cập nhật giảng viên thành công!' as message;
+END$$
+
+-- Quản lý giảng viên: Xóa
+CREATE PROCEDURE sp_Admin_DeleteLecturer(
+    IN p_lecturer_id VARCHAR(20)
+)
+BEGIN
+    DELETE FROM Lecturer WHERE lecturer_id = p_lecturer_id;
+    SELECT 1 as success, 'Xóa giảng viên thành công!' as message;
+END$$
+
+-- Quản lý doanh nghiệp: Lấy tất cả
+CREATE PROCEDURE sp_Admin_GetAllCompanies()
+BEGIN
+    SELECT company_id, company_name, company_email, company_phone,
+           company_address, representative_name, field_of_activity, status,
+           DATE_FORMAT(created_at, '%d/%m/%Y') as created_date
+    FROM Company
+    ORDER BY company_id;
+END$$
+
+-- Quản lý doanh nghiệp: Thêm mới
+CREATE PROCEDURE sp_Admin_AddCompany(
+    IN p_company_id VARCHAR(20),
+    IN p_company_name VARCHAR(200),
+    IN p_company_email VARCHAR(100),
+    IN p_company_phone VARCHAR(20),
+    IN p_company_address VARCHAR(255),
+    IN p_representative_name VARCHAR(100),
+    IN p_field_of_activity VARCHAR(200)
+)
+BEGIN
+    INSERT INTO Company (company_id, company_name, company_email, company_phone,
+                         company_address, representative_name, field_of_activity, 
+                         status, password)
+    VALUES (p_company_id, p_company_name, p_company_email, p_company_phone,
+            p_company_address, p_representative_name, p_field_of_activity,
+            'active', '123');
+    
+    SELECT 1 as success, 'Thêm doanh nghiệp thành công!' as message;
+END$$
+
+-- Quản lý doanh nghiệp: Cập nhật
+CREATE PROCEDURE sp_Admin_UpdateCompany(
+    IN p_company_id VARCHAR(20),
+    IN p_company_name VARCHAR(200),
+    IN p_company_email VARCHAR(100),
+    IN p_company_phone VARCHAR(20),
+    IN p_company_address VARCHAR(255),
+    IN p_representative_name VARCHAR(100),
+    IN p_field_of_activity VARCHAR(200),
+    IN p_status VARCHAR(20)
+)
+BEGIN
+    UPDATE Company 
+    SET company_name = p_company_name, company_email = p_company_email,
+        company_phone = p_company_phone, company_address = p_company_address,
+        representative_name = p_representative_name, 
+        field_of_activity = p_field_of_activity, status = p_status
+    WHERE company_id = p_company_id;
+    
+    SELECT 1 as success, 'Cập nhật doanh nghiệp thành công!' as message;
+END$$
+
+-- Quản lý doanh nghiệp: Xóa
+CREATE PROCEDURE sp_Admin_DeleteCompany(
+    IN p_company_id VARCHAR(20)
+)
+BEGIN
+    DELETE FROM Company WHERE company_id = p_company_id;
+    SELECT 1 as success, 'Xóa doanh nghiệp thành công!' as message;
+END$$
+
+-- Phân công giảng viên cho vị trí
+CREATE PROCEDURE sp_Admin_AssignLecturer(
+    IN p_position_id VARCHAR(20),
+    IN p_lecturer_id VARCHAR(20)
+)
+BEGIN
+    UPDATE Internship_Position 
+    SET lecturer_id = p_lecturer_id
+    WHERE position_id = p_position_id;
+    
+    SELECT 1 as success, 'Phân công giảng viên thành công!' as message;
+END$$
+
+-- Lấy danh sách vị trí chờ duyệt
+CREATE PROCEDURE sp_Admin_GetPendingPositions()
+BEGIN
+    SELECT ip.position_id, ip.position_title, ip.description, ip.requirements,
+           ip.max_students, ip.location, ip.benefits,
+           DATE_FORMAT(ip.created_at, '%d/%m/%Y') as created_date,
+           c.company_name, c.company_id,
+           ipd.period_name
+    FROM Internship_Position ip
+    JOIN Company c ON ip.company_id = c.company_id
+    JOIN Internship_Period ipd ON ip.period_id = ipd.period_id
+    WHERE ip.status = 'pending'
+    ORDER BY ip.created_at;
+END$$
+
+-- Duyệt vị trí
+CREATE PROCEDURE sp_Admin_ApprovePosition(
+    IN p_position_id VARCHAR(20),
+    IN p_status VARCHAR(20),
+    IN p_rejection_reason TEXT
+)
+BEGIN
+    IF p_status = 'approved' THEN
+        UPDATE Internship_Position 
+        SET status = 'approved'
+        WHERE position_id = p_position_id;
+        
+        SELECT 1 as success, 'Đã duyệt vị trí!' as message;
+    ELSE
+        UPDATE Internship_Position 
+        SET status = 'rejected', rejection_reason = p_rejection_reason
+        WHERE position_id = p_position_id;
+        
+        SELECT 1 as success, 'Đã từ chối vị trí!' as message;
+    END IF;
+END$$
+
+-- Quản lý đợt thực tập: Lấy tất cả
+CREATE PROCEDURE sp_Admin_GetAllPeriods()
+BEGIN
+    SELECT period_id, period_name, semester, academic_year,
+           DATE_FORMAT(registration_start_date, '%d/%m/%Y') as reg_start,
+           DATE_FORMAT(registration_end_date, '%d/%m/%Y') as reg_end,
+           DATE_FORMAT(internship_start_date, '%d/%m/%Y') as intern_start,
+           DATE_FORMAT(internship_end_date, '%d/%m/%Y') as intern_end,
+           is_active, description
+    FROM Internship_Period
+    ORDER BY period_id DESC;
+END$$
+
+-- Thêm đợt thực tập
+CREATE PROCEDURE sp_Admin_AddPeriod(
+    IN p_period_id VARCHAR(20),
+    IN p_period_name VARCHAR(100),
+    IN p_semester VARCHAR(20),
+    IN p_academic_year VARCHAR(20),
+    IN p_reg_start DATE,
+    IN p_reg_end DATE,
+    IN p_intern_start DATE,
+    IN p_intern_end DATE,
+    IN p_description TEXT
+)
+BEGIN
+    INSERT INTO Internship_Period 
+    (period_id, period_name, semester, academic_year,
+     registration_start_date, registration_end_date,
+     internship_start_date, internship_end_date, description, is_active)
+    VALUES (p_period_id, p_period_name, p_semester, p_academic_year,
+            p_reg_start, p_reg_end, p_intern_start, p_intern_end, p_description, TRUE);
+    
+    SELECT 1 as success, 'Thêm đợt thực tập thành công!' as message;
+END$$
+
+-- Cập nhật đợt thực tập
+CREATE PROCEDURE sp_Admin_UpdatePeriod(
+    IN p_period_id VARCHAR(20),
+    IN p_period_name VARCHAR(100),
+    IN p_semester VARCHAR(20),
+    IN p_academic_year VARCHAR(20),
+    IN p_reg_start DATE,
+    IN p_reg_end DATE,
+    IN p_intern_start DATE,
+    IN p_intern_end DATE,
+    IN p_description TEXT,
+    IN p_is_active BOOLEAN
+)
+BEGIN
+    UPDATE Internship_Period 
+    SET period_name = p_period_name, semester = p_semester,
+        academic_year = p_academic_year,
+        registration_start_date = p_reg_start,
+        registration_end_date = p_reg_end,
+        internship_start_date = p_intern_start,
+        internship_end_date = p_intern_end,
+        description = p_description,
+        is_active = p_is_active
+    WHERE period_id = p_period_id;
+    
+    SELECT 1 as success, 'Cập nhật đợt thực tập thành công!' as message;
+END$$
+
+-- Xóa đợt thực tập
+CREATE PROCEDURE sp_Admin_DeletePeriod(
+    IN p_period_id VARCHAR(20)
+)
+BEGIN
+    DELETE FROM Internship_Period WHERE period_id = p_period_id;
+    SELECT 1 as success, 'Xóa đợt thực tập thành công!' as message;
+END$$
+
+-- Lấy danh sách biểu mẫu
+CREATE PROCEDURE sp_Admin_GetDocuments()
+BEGIN
+    SELECT document_id, period_id, title, description, file_path, file_type,
+           uploader_id, uploader_type, download_count,
+           DATE_FORMAT(created_at, '%d/%m/%Y') as created_date
+    FROM Document
+    ORDER BY created_at DESC;
+END$$
+
+-- Thêm biểu mẫu
+CREATE PROCEDURE sp_Admin_AddDocument(
+    IN p_period_id VARCHAR(20),
+    IN p_title VARCHAR(200),
+    IN p_description TEXT,
+    IN p_file_path VARCHAR(255),
+    IN p_file_type VARCHAR(50),
+    IN p_uploader_id VARCHAR(20),
+    IN p_uploader_type VARCHAR(20)
+)
+BEGIN
+    INSERT INTO Document (period_id, title, description, file_path, file_type, 
+                          uploader_id, uploader_type)
+    VALUES (p_period_id, p_title, p_description, p_file_path, p_file_type,
+            p_uploader_id, p_uploader_type);
+    
+    SELECT 1 as success, 'Thêm biểu mẫu thành công!' as message;
+END$$
+
+-- Xóa biểu mẫu
+CREATE PROCEDURE sp_Admin_DeleteDocument(
+    IN p_document_id INT
+)
+BEGIN
+    DELETE FROM Document WHERE document_id = p_document_id;
+    SELECT 1 as success, 'Xóa biểu mẫu thành công!' as message;
+END$$
+
+-- Gửi thông báo
+CREATE PROCEDURE sp_Admin_SendNotification(
+    IN p_sender_id VARCHAR(20),
+    IN p_receiver_type VARCHAR(20),
+    IN p_title VARCHAR(200),
+    IN p_content TEXT,
+    IN p_link VARCHAR(255)
+)
+BEGIN
+    INSERT INTO Notification (sender_id, sender_type, receiver_type, title, content, link)
+    VALUES (p_sender_id, 'admin', p_receiver_type, p_title, p_content, p_link);
+    
+    SELECT 1 as success, 'Gửi thông báo thành công!' as message;
+END$$
+
+-- Lấy thông báo theo receiver_type
+CREATE PROCEDURE sp_GetNotifications(
+    IN p_receiver_type VARCHAR(20),
+    IN p_limit INT
+)
+BEGIN
+    SELECT notification_id, title, content, link,
+           DATE_FORMAT(created_at, '%d/%m/%Y %H:%i') as created_at
+    FROM Notification
+    WHERE receiver_type IN (p_receiver_type, 'all')
+    ORDER BY created_at DESC
+    LIMIT p_limit;
+END$$
+
+-- Lấy số lượng thông báo chưa đọc
+CREATE PROCEDURE sp_GetNotificationCount(
+    IN p_receiver_type VARCHAR(20)
+)
+BEGIN
+    SELECT COUNT(*) as count
+    FROM Notification
+    WHERE receiver_type IN (p_receiver_type, 'all');
+END$$
+
+-- =====================================================
+-- 5. PROCEDURE CHO DOANH NGHIỆP
+-- =====================================================
+
+-- Lấy thông tin doanh nghiệp
+CREATE PROCEDURE sp_Company_GetProfile(
+    IN p_company_id VARCHAR(20)
+)
+BEGIN
+    SELECT company_id, company_name, company_email, company_phone,
+           company_address, company_website, representative_name,
+           field_of_activity, description, status
+    FROM Company
+    WHERE company_id = p_company_id;
+END$$
+
+-- Lấy danh sách vị trí của doanh nghiệp
+CREATE PROCEDURE sp_Company_GetPositions(
+    IN p_company_id VARCHAR(20)
+)
+BEGIN
+    SELECT ip.position_id, ip.position_title, ip.description, ip.requirements,
+           ip.benefits, ip.max_students, ip.current_students, ip.location,
+           ip.working_hours, ip.salary, ip.status, ip.rejection_reason,
+           DATE_FORMAT(ip.created_at, '%d/%m/%Y') as created_date,
+           ipd.period_name, ipd.period_id
+    FROM Internship_Position ip
+    JOIN Internship_Period ipd ON ip.period_id = ipd.period_id
+    WHERE ip.company_id = p_company_id
+    ORDER BY ip.created_at DESC;
+END$$
+
+-- Thêm vị trí mới
+CREATE PROCEDURE sp_Company_AddPosition(
+    IN p_position_id VARCHAR(20),
+    IN p_period_id VARCHAR(20),
+    IN p_company_id VARCHAR(20),
+    IN p_position_title VARCHAR(200),
+    IN p_description TEXT,
+    IN p_requirements TEXT,
+    IN p_benefits TEXT,
+    IN p_max_students INT,
+    IN p_location VARCHAR(200),
+    IN p_working_hours VARCHAR(100),
+    IN p_salary VARCHAR(100)
+)
+BEGIN
+    INSERT INTO Internship_Position 
+    (position_id, period_id, company_id, position_title, description,
+     requirements, benefits, max_students, location, working_hours, salary, status)
+    VALUES (p_position_id, p_period_id, p_company_id, p_position_title, p_description,
+            p_requirements, p_benefits, p_max_students, p_location, p_working_hours, p_salary, 'pending');
+    
+    SELECT 1 as success, 'Đăng ký vị trí thành công! Đang chờ admin duyệt.' as message;
+END$$
+
+-- Sửa vị trí (chỉ khi chưa duyệt)
+CREATE PROCEDURE sp_Company_UpdatePosition(
+    IN p_position_id VARCHAR(20),
+    IN p_company_id VARCHAR(20),
+    IN p_position_title VARCHAR(200),
+    IN p_description TEXT,
+    IN p_requirements TEXT,
+    IN p_benefits TEXT,
+    IN p_max_students INT,
+    IN p_location VARCHAR(200),
+    IN p_working_hours VARCHAR(100),
+    IN p_salary VARCHAR(100)
+)
+BEGIN
+    UPDATE Internship_Position 
+    SET position_title = p_position_title, description = p_description,
+        requirements = p_requirements, benefits = p_benefits,
+        max_students = p_max_students, location = p_location,
+        working_hours = p_working_hours, salary = p_salary
+    WHERE position_id = p_position_id 
+      AND company_id = p_company_id 
+      AND status = 'pending';
+    
+    SELECT 1 as success, 'Cập nhật vị trí thành công!' as message;
+END$$
+
+-- Xóa vị trí (chỉ khi chưa duyệt)
+CREATE PROCEDURE sp_Company_DeletePosition(
+    IN p_position_id VARCHAR(20),
+    IN p_company_id VARCHAR(20)
+)
+BEGIN
+    DELETE FROM Internship_Position 
+    WHERE position_id = p_position_id 
+      AND company_id = p_company_id 
+      AND status = 'pending';
+    
+    SELECT 1 as success, 'Xóa vị trí thành công!' as message;
+END$$
+
+-- Lấy danh sách sinh viên đã được GV duyệt
+CREATE PROCEDURE sp_Company_GetStudents(
+    IN p_company_id VARCHAR(20)
+)
+BEGIN
+    SELECT DISTINCT s.student_id, s.student_name, s.class_name, s.cpa,
+           s.student_email, s.student_phone,
+           ip.position_title, ip.position_id,
+           DATE_FORMAT(reg.register_date, '%d/%m/%Y') as register_date,
+           cc.is_accepted as confirmed,
+           DATE_FORMAT(cc.confirmed_date, '%d/%m/%Y') as confirmed_date,
+           cc.notes as confirmation_notes
+    FROM Internship_Position ip
+    JOIN Internship_Registration reg ON ip.position_id = reg.position_id
+    JOIN Student s ON reg.student_id = s.student_id
+    LEFT JOIN Company_Confirmation cc ON s.student_id = cc.student_id AND ip.position_id = cc.position_id
+    WHERE ip.company_id = p_company_id AND reg.status = 'approved'
+    ORDER BY reg.register_date DESC;
+END$$
+
+-- Xác nhận tiếp nhận sinh viên
+CREATE PROCEDURE sp_Company_ConfirmStudent(
+    IN p_student_id VARCHAR(20),
+    IN p_position_id VARCHAR(20),
+    IN p_is_accepted BOOLEAN,
+    IN p_notes TEXT
+)
+BEGIN
+    INSERT INTO Company_Confirmation (student_id, position_id, is_accepted, confirmed_date, notes)
+    VALUES (p_student_id, p_position_id, p_is_accepted, NOW(), p_notes)
+    ON DUPLICATE KEY UPDATE
+    is_accepted = VALUES(is_accepted), confirmed_date = NOW(), notes = VALUES(notes);
+    
+    SELECT 1 as success, 'Đã xác nhận sinh viên!' as message;
+END$$
+
+-- Lấy danh sách sinh viên đã xác nhận
+CREATE PROCEDURE sp_Company_GetConfirmedStudents(
+    IN p_company_id VARCHAR(20)
+)
+BEGIN
+    SELECT s.student_id, s.student_name, s.class_name, s.cpa,
+           s.student_email, s.student_phone,
+           ip.position_title, ip.position_id,
+           DATE_FORMAT(cc.confirmed_date, '%d/%m/%Y') as confirmed_date,
+           cc.notes
+    FROM Company_Confirmation cc
+    JOIN Student s ON cc.student_id = s.student_id
+    JOIN Internship_Position ip ON cc.position_id = ip.position_id
+    WHERE ip.company_id = p_company_id AND cc.is_accepted = TRUE
+    ORDER BY cc.confirmed_date DESC;
+END$$
+
+-- Lấy danh sách báo cáo của sinh viên
+CREATE PROCEDURE sp_Company_GetReports(
+    IN p_company_id VARCHAR(20)
+)
+BEGIN
+    SELECT r.report_id, r.report_type, r.report_week, r.title,
+           DATE_FORMAT(r.submitted_date, '%d/%m/%Y %H:%i') as submitted_date,
+           r.file_path, r.content, r.status,
+           s.student_id, s.student_name, s.class_name,
+           ip.position_title
+    FROM Internship_Report r
+    JOIN Internship_Position ip ON r.position_id = ip.position_id
+    JOIN Student s ON r.student_id = s.student_id
+    WHERE ip.company_id = p_company_id
+    ORDER BY r.submitted_date DESC;
+END$$
+
+-- Xác nhận báo cáo đúng thực tế
+CREATE PROCEDURE sp_Company_ConfirmReport(
+    IN p_report_id INT,
+    IN p_is_correct BOOLEAN,
+    IN p_feedback TEXT
+)
+BEGIN
+    IF p_is_correct = TRUE THEN
+        UPDATE Internship_Report 
+        SET status = 'approved', lecturer_feedback = p_feedback
+        WHERE report_id = p_report_id;
+        SELECT 1 as success, 'Đã xác nhận báo cáo đúng thực tế!' as message;
+    ELSE
+        UPDATE Internship_Report 
+        SET status = 'rejected', lecturer_feedback = p_feedback
+        WHERE report_id = p_report_id;
+        SELECT 1 as success, 'Đã yêu cầu chỉnh sửa báo cáo!' as message;
+    END IF;
+END$$
+
+-- Nhập điểm doanh nghiệp
+CREATE PROCEDURE sp_Company_UpdateScore(
+    IN p_student_id VARCHAR(20),
+    IN p_position_id VARCHAR(20),
+    IN p_company_score DECIMAL(4,1),
+    IN p_feedback TEXT
+)
+BEGIN
+    UPDATE Internship_Result 
+    SET company_score = p_company_score, company_feedback = p_feedback
+    WHERE student_id = p_student_id AND position_id = p_position_id;
+    
+    SELECT 1 as success, 'Đã cập nhật điểm!' as message;
+END$$
+
+-- Xác nhận hoàn thành đợt thực tập
+CREATE PROCEDURE sp_Company_ConfirmCompletion(
+    IN p_student_id VARCHAR(20),
+    IN p_position_id VARCHAR(20)
+)
+BEGIN
+    UPDATE Company_Confirmation 
+    SET notes = CONCAT(IFNULL(notes, ''), ' - Đã hoàn thành đợt thực tập')
+    WHERE student_id = p_student_id AND position_id = p_position_id;
+    
+    SELECT 1 as success, 'Đã xác nhận hoàn thành!' as message;
+END$$
+
+CREATE PROCEDURE sp_GetNotificationById(
+    IN p_notification_id INT
+)
+BEGIN
+    SELECT notification_id, title, content, link,
+           DATE_FORMAT(created_at, '%d/%m/%Y %H:%i') as created_at
+    FROM Notification
+    WHERE notification_id = p_notification_id;
+END$$
+DELIMITER ;

@@ -1,0 +1,90 @@
+{% extends 'company/base.html' %}
+
+{% block title %}Danh sách sinh viên | Quản lý Thực tập{% endblock %}
+{% block page_title %}Danh sách sinh viên{% endblock %}
+{% block breadcrumb %}Sinh viên{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Sinh viên đã được giảng viên duyệt vào công ty</h3>
+        <div class="card-tools">
+            <div class="input-group input-group-sm" style="width: 250px;">
+                <input type="text" id="searchInput" class="form-control float-right" placeholder="Tìm kiếm...">
+                <div class="input-group-append">
+                    <button type="button" class="btn btn-default"><i class="fas fa-search"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card-body table-responsive p-0">
+        <table class="table table-hover text-nowrap" id="studentTable">
+            <thead>
+                <tr>
+                    <th>MSSV</th>
+                    <th>Họ tên</th>
+                    <th>Lớp</th>
+                    <th>Vị trí thực tập</th>
+                    <th>Ngày được duyệt</th>
+                    <th>Chi tiết</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in students %}
+                <tr>
+                    <td>{{ s.student_id }}</td>
+                    <td>{{ s.student_name }}</td>
+                    <td>{{ s.class_name }} <span class="badge badge-info">GPA: {{ s.cpa }}</span></td>
+                    <td>{{ s.position_title }}</td>
+                    <td>{{ s.approved_date or s.register_date }}</td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" data-toggle="modal" data-target="#detailModal{{ s.student_id }}_{{ s.position_id }}">
+                            <i class="fas fa-eye"></i> Chi tiết
+                        </button>
+                    </td>
+                </tr>
+                <div class="modal fade" id="detailModal{{ s.student_id }}_{{ s.position_id }}">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header bg-primary">
+                                <h4 class="modal-title">Chi tiết sinh viên</h4>
+                                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                            </div>
+                            <div class="modal-body">
+                                <p><strong>Họ tên:</strong> {{ s.student_name }}</p>
+                                <p><strong>Email:</strong> {{ s.student_email }}</p>
+                                <p><strong>Số điện thoại:</strong> {{ s.student_phone }}</p>
+                                <p><strong>GPA:</strong> {{ s.cpa }}</p>
+                                <hr>
+                                <p><strong>Vị trí thực tập:</strong> {{ s.position_title }}</p>
+                                <p><strong>Ngày được giảng viên duyệt:</strong> {{ s.approved_date or s.register_date }}</p>
+                                {% if s.confirmed_date %}
+                                <p><strong>Ngày công ty xác nhận trước đó:</strong> {{ s.confirmed_date }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted">Chưa có sinh viên nào được giảng viên duyệt vào công ty.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    $(document).ready(function(){
+        $("#searchInput").on("keyup", function() {
+            var value = $(this).val().toLowerCase();
+            $("#studentTable tbody tr").filter(function() {
+                $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+            });
+        });
+    });
+</script>
+{% endblock %}

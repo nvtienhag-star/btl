@@ -1,0 +1,88 @@
+{% extends 'company/base.html' %}
+
+{% block title %}Hồ sơ Công ty | Quản lý Thực tập{% endblock %}
+{% block page_title %}Hồ sơ Doanh nghiệp{% endblock %}
+{% block breadcrumb %}Hồ sơ{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card card-primary card-outline">
+            <div class="card-body box-profile">
+                <div class="text-center">
+                    <i class="fas fa-building fa-4x text-primary"></i>
+                </div>
+                <h3 class="profile-username text-center">{{ company.company_name }}</h3>
+                <p class="text-muted text-center">{{ company.company_id }}</p>
+                <ul class="list-group list-group-unbordered mb-3">
+                    <li class="list-group-item">
+                        <b>Lĩnh vực</b> <a class="float-right">{{ company.field_of_activity }}</a>
+                    </li>
+                    <li class="list-group-item">
+                        <b>Đại diện</b> <a class="float-right">{{ company.representative_name }}</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="card mt-3 shadow-sm">
+            <div class="card-header bg-white border-bottom-0 pt-3">
+                <h3 class="card-title font-weight-bold text-dark">Quản lý tài khoản</h3>
+            </div>
+            <div class="card-body text-center pt-0">
+                <p class="text-muted text-sm">Khu vực quản lý thông tin đăng nhập và mật khẩu doanh nghiệp.</p>
+                <a href="{{ url_for('auth.change_password') }}" class="btn btn-primary btn-block shadow-sm">
+                    Thay mật khẩu
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Thông tin chi tiết</h3>
+            </div>
+            <div class="card-body">
+                <table class="table table-bordered">
+                    <tr>
+                        <th width="30%">Mã doanh nghiệp</th>
+                        <td>{{ company.company_id }}</td>
+                    </tr>
+                    <tr>
+                        <th>Tên doanh nghiệp</th>
+                        <td>{{ company.company_name }}</td>
+                    </tr>
+                    <tr>
+                        <th>Email liên hệ</th>
+                        <td>{{ company.company_email }}</td>
+                    </tr>
+                    <tr>
+                        <th>Số điện thoại</th>
+                        <td>{{ company.company_phone }}</td>
+                    </tr>
+                    <tr>
+                        <th>Địa chỉ</th>
+                        <td>{{ company.company_address }}</td>
+                    </tr>
+                    <tr>
+                        <th>Website</th>
+                        <td>
+                            <a href="{{ company.company_website }}" target="_blank">{{ company.company_website }}</a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Trạng thái</th>
+                        <td>
+                            <span class="badge badge-success">{{ company.status | upper }}</span>
+                        </td>
+                    </tr>
+                </table>
+                
+                <h5 class="mt-4">Mô tả công ty</h5>
+                <p class="text-muted border p-3 bg-light">{{ company.description }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

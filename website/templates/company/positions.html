@@ -1,0 +1,100 @@
+{% extends 'company/base.html' %}
+
+{% block title %}Quản lý Vị trí | Quản lý Thực tập{% endblock %}
+{% block page_title %}Quản lý vị trí tuyển dụng{% endblock %}
+{% block breadcrumb %}Vị trí{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Danh sách vị trí</h3>
+        <div class="card-tools">
+            <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#addModal">
+                <i class="fas fa-plus"></i> Đăng ký vị trí mới
+            </button>
+        </div>
+    </div>
+    <div class="card-body table-responsive p-0">
+        <table class="table table-hover text-nowrap">
+            <thead>
+                <tr>
+                    <th>Mã VT</th>
+                    <th>Tiêu đề</th>
+                    <th>Đợt</th>
+                    <th>SL</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pos in positions %}
+                <tr>
+                    <td>{{ pos.position_id }}</td>
+                    <td>{{ pos.position_title }}</td>
+                    <td>{{ pos.period_name }}</td>
+                    <td>{{ pos.max_students }} (Nhận: {{ pos.current_students }})</td>
+                    <td>
+                        {% if pos.status == 'approved' %}<span class="badge badge-success">Đã duyệt</span>
+                        {% elif pos.status == 'rejected' %}<span class="badge badge-danger">Từ chối</span>
+                        {% else %}<span class="badge badge-warning">Chờ duyệt</span>{% endif %}
+                    </td>
+                    <td>
+                        {% if pos.status == 'pending' %}
+                        <button class="btn btn-info btn-sm" data-toggle="modal" data-target="#editModal{{ pos.position_id }}"><i class="fas fa-pencil-alt"></i> Sửa</button>
+                        <form action="{{ url_for('company_bp.positions') }}" method="POST" class="d-inline">
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="position_id" value="{{ pos.position_id }}">
+                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Chắc chắn xóa?');"><i class="fas fa-trash"></i> Xóa</button>
+                        </form>
+                        {% else %}
+                        <span class="text-muted text-sm">Không thể sửa/xóa</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                <div class="modal fade" id="editModal{{ pos.position_id }}">
+                    <div class="modal-dialog modal-lg">
+                        <form action="{{ url_for('company_bp.positions') }}" method="POST" class="modal-content">
+                            <input type="hidden" name="action" value="edit">
+                            <input type="hidden" name="position_id" value="{{ pos.position_id }}">
+                            <div class="modal-header"><h4 class="modal-title">Sửa vị trí</h4><button type="button" class="close" data-dismiss="modal">&times;</button></div>
+                            <div class="modal-body row">
+                                <div class="form-group col-12"><label>Tiêu đề</label><input type="text" name="position_title" class="form-control" value="{{ pos.position_title }}" required></div>
+                                <div class="form-group col-12"><label>Yêu cầu kỹ năng</label><textarea name="requirements" class="form-control" required>{{ pos.requirements }}</textarea></div>
+                                <div class="form-group col-12"><label>Mô tả công việc</label><textarea name="description" class="form-control" required>{{ pos.description }}</textarea></div>
+                                <div class="form-group col-4"><label>Số lượng</label><input type="number" name="max_students" class="form-control" value="{{ pos.max_students }}" required></div>
+                                <div class="form-group col-8"><label>Địa điểm làm việc</label><input type="text" name="location" class="form-control" value="{{ pos.location }}" required></div>
+                            </div>
+                            <div class="modal-footer justify-content-between"><button type="button" class="btn btn-default" data-dismiss="modal">Đóng</button><button type="submit" class="btn btn-primary">Lưu thay đổi</button></div>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="addModal">
+    <div class="modal-dialog modal-lg">
+        <form action="{{ url_for('company_bp.positions') }}" method="POST" class="modal-content">
+            <input type="hidden" name="action" value="add">
+            <div class="modal-header bg-primary"><h4 class="modal-title">Thêm vị trí mới</h4><button type="button" class="close" data-dismiss="modal">&times;</button></div>
+            <div class="modal-body row">
+                <div class="form-group col-md-6"><label>Mã vị trí (VD: VT07)</label><input type="text" name="position_id" class="form-control" required></div>
+                <div class="form-group col-md-6">
+                    <label>Đợt thực tập</label>
+                    <select name="period_id" class="form-control" required>
+                        {% for p in periods %}<option value="{{ p.period_id }}">{{ p.period_name }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="form-group col-12"><label>Tiêu đề</label><input type="text" name="position_title" class="form-control" required></div>
+                <div class="form-group col-12"><label>Yêu cầu kỹ năng</label><textarea name="requirements" class="form-control" required></textarea></div>
+                <div class="form-group col-12"><label>Mô tả công việc</label><textarea name="description" class="form-control" required></textarea></div>
+                <div class="form-group col-4"><label>Số lượng</label><input type="number" name="max_students" class="form-control" required></div>
+                <div class="form-group col-8"><label>Địa điểm làm việc</label><input type="text" name="location" class="form-control" required></div>
+            </div>
+            <div class="modal-footer justify-content-between"><button type="button" class="btn btn-default" data-dismiss="modal">Đóng</button><button type="submit" class="btn btn-primary">Lưu vị trí</button></div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,156 @@
+﻿{% extends 'admin/base.html' %}
+
+{% block title %}Quản lý doanh nghiệp{% endblock %}
+{% block page_title %}Quản lý doanh nghiệp{% endblock %}
+{% block breadcrumb %}Quản lý doanh nghiệp{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Thêm doanh nghiệp mới</h3>
+    </div>
+    <div class="card-body">
+        <form method="POST" class="row">
+            <input type="hidden" name="action" value="add">
+            <div class="col-md-2 form-group">
+                <label>Mã DN</label>
+                <input type="text" class="form-control" name="company_id" required>
+            </div>
+            <div class="col-md-4 form-group">
+                <label>Tên doanh nghiệp</label>
+                <input type="text" class="form-control" name="company_name" required>
+            </div>
+            <div class="col-md-3 form-group">
+                <label>Email</label>
+                <input type="email" class="form-control" name="company_email" required>
+            </div>
+            <div class="col-md-3 form-group">
+                <label>Số điện thoại</label>
+                <input type="text" class="form-control" name="company_phone">
+            </div>
+            <div class="col-md-4 form-group">
+                <label>Địa chỉ</label>
+                <input type="text" class="form-control" name="company_address">
+            </div>
+            <div class="col-md-4 form-group">
+                <label>Người đại diện</label>
+                <input type="text" class="form-control" name="representative_name">
+            </div>
+            <div class="col-md-4 form-group">
+                <label>Lĩnh vực hoạt động</label>
+                <input type="text" class="form-control" name="field_of_activity">
+            </div>
+            <div class="col-12">
+                <button class="btn btn-success" type="submit">
+                    <i class="fas fa-plus"></i> Thêm doanh nghiệp
+                </button>
+                <small class="text-muted ml-2">Mật khẩu mặc định của doanh nghiệp mới sẽ là `123`, trạng thái mặc định là `active`.</small>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Danh sách doanh nghiệp</h3>
+    </div>
+    <div class="card-body table-responsive p-0">
+        <table class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>Mã DN</th>
+                    <th>Tên doanh nghiệp</th>
+                    <th>Email</th>
+                    <th>Số điện thoại</th>
+                    <th>Người đại diện</th>
+                    <th>Lĩnh vực</th>
+                    <th>Trạng thái</th>
+                    <th>Ngày tạo</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for company in companies %}
+                <tr>
+                    <td>{{ company.company_id }}</td>
+                    <td>{{ company.company_name }}</td>
+                    <td>{{ company.company_email }}</td>
+                    <td>{{ company.company_phone }}</td>
+                    <td>{{ company.representative_name }}</td>
+                    <td>{{ company.field_of_activity }}</td>
+                    <td>
+                        <span class="badge badge-{{ 'success' if company.status == 'active' else 'secondary' }}">
+                            {{ company.status }}
+                        </span>
+                    </td>
+                    <td>{{ company.created_date }}</td>
+                    <td>
+                        <button class="btn btn-warning btn-sm" type="button" data-toggle="collapse" data-target="#edit-{{ company.company_id }}">
+                            <i class="fas fa-edit"></i> Sửa
+                        </button>
+                        <form method="POST" class="d-inline" onsubmit="return confirm('Bạn chắc chắn muốn xóa doanh nghiệp này?');">
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="company_id" value="{{ company.company_id }}">
+                            <button class="btn btn-danger btn-sm" type="submit">
+                                <i class="fas fa-trash"></i> Xóa
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                <tr class="collapse" id="edit-{{ company.company_id }}">
+                    <td colspan="9">
+                        <form method="POST" class="row">
+                            <input type="hidden" name="action" value="update">
+                            <div class="col-md-2 form-group">
+                                <label>Mã DN</label>
+                                <input type="text" class="form-control" name="company_id" value="{{ company.company_id }}" readonly>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label>Tên doanh nghiệp</label>
+                                <input type="text" class="form-control" name="company_name" value="{{ company.company_name }}" required>
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label>Email</label>
+                                <input type="email" class="form-control" name="company_email" value="{{ company.company_email }}" required>
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label>Số điện thoại</label>
+                                <input type="text" class="form-control" name="company_phone" value="{{ company.company_phone }}">
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label>Địa chỉ</label>
+                                <input type="text" class="form-control" name="company_address" value="{{ company.company_address }}">
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label>Người đại diện</label>
+                                <input type="text" class="form-control" name="representative_name" value="{{ company.representative_name }}">
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label>Lĩnh vực hoạt động</label>
+                                <input type="text" class="form-control" name="field_of_activity" value="{{ company.field_of_activity }}">
+                            </div>
+                            <div class="col-md-2 form-group">
+                                <label>Trạng thái</label>
+                                <select class="form-control" name="status">
+                                    <option value="active" {{ 'selected' if company.status == 'active' else '' }}>active</option>
+                                    <option value="inactive" {{ 'selected' if company.status != 'active' else '' }}>inactive</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <button class="btn btn-primary btn-sm" type="submit">
+                                    <i class="fas fa-save"></i> Lưu cập nhật
+                                </button>
+                            </div>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="9" class="text-center text-muted">Chưa có dữ liệu doanh nghiệp.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

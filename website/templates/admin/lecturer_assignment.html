@@ -1,0 +1,105 @@
+﻿{% extends 'admin/base.html' %}
+
+{% block title %}Phân công giảng viên{% endblock %}
+{% block page_title %}Phân công giảng viên{% endblock %}
+{% block breadcrumb %}Phân công giảng viên{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Chọn đợt thực tập và gán giảng viên cho vị trí</h3>
+    </div>
+    <div class="card-body">
+        <form method="GET" class="row align-items-end mb-4">
+            <div class="col-md-4 form-group">
+                <label>Đợt thực tập</label>
+                <select class="form-control" name="period_id" onchange="this.form.submit()">
+                    {% for period in periods %}
+                    <option value="{{ period.period_id }}" {{ 'selected' if period.period_id == selected_period_id else '' }}>
+                        {{ period.period_id }} - {{ period.period_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-8 text-muted">
+                {% if selected_period_id %}
+                Đang hiển thị các vị trí thuộc đợt `{{ selected_period_id }}`.
+                {% else %}
+                Chưa có đợt thực tập để hiển thị.
+                {% endif %}
+            </div>
+        </form>
+
+        <form method="POST" class="row">
+            <input type="hidden" name="period_id" value="{{ selected_period_id }}">
+            <div class="col-md-6 form-group">
+                <label>Vị trí thực tập</label>
+                <select class="form-control" name="position_id" required>
+                    <option value="">Chọn vị trí</option>
+                    {% for position in positions %}
+                    <option value="{{ position.position_id }}">
+                        {{ position.position_id }} - {{ position.position_title }} ({{ position.company_name }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6 form-group">
+                <label>Giảng viên hướng dẫn</label>
+                <select class="form-control" name="lecturer_id" required>
+                    <option value="">Chọn giảng viên</option>
+                    {% for lecturer in lecturers %}
+                    <option value="{{ lecturer.lecturer_id }}">
+                        {{ lecturer.lecturer_id }} - {{ lecturer.lecturer_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12">
+                <button class="btn btn-primary" type="submit">
+                    <i class="fas fa-user-plus"></i> Gán giảng viên
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Danh sách vị trí theo đợt</h3>
+    </div>
+    <div class="card-body table-responsive p-0">
+        <table class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>Mã vị trí</th>
+                    <th>Tên vị trí</th>
+                    <th>Doanh nghiệp</th>
+                    <th>Trạng thái</th>
+                    <th>Giảng viên hiện tại</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for position in positions %}
+                <tr>
+                    <td>{{ position.position_id }}</td>
+                    <td>{{ position.position_title }}</td>
+                    <td>{{ position.company_name }}</td>
+                    <td>{{ position.status }}</td>
+                    <td>
+                        {% if position.lecturer_id %}
+                        {{ position.lecturer_id }} - {{ position.lecturer_name }}
+                        {% else %}
+                        <span class="text-muted">Chưa phân công</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted">Chưa có vị trí nào trong đợt đã chọn.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

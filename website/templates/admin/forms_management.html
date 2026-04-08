@@ -1,0 +1,104 @@
+﻿{% extends 'admin/base.html' %}
+
+{% block title %}Quản lý biểu mẫu{% endblock %}
+{% block page_title %}Quản lý biểu mẫu{% endblock %}
+{% block breadcrumb %}Quản lý biểu mẫu{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Thêm tài liệu hoặc biểu mẫu</h3>
+    </div>
+    <div class="card-body">
+        <form method="POST" class="row">
+            <input type="hidden" name="action" value="add">
+            <div class="col-md-3 form-group">
+                <label>Đợt thực tập</label>
+                <select class="form-control" name="period_id">
+                    <option value="">Không gắn đợt</option>
+                    {% for period in periods %}
+                    <option value="{{ period.period_id }}">{{ period.period_id }} - {{ period.period_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4 form-group">
+                <label>Tiêu đề</label>
+                <input type="text" class="form-control" name="title" required>
+            </div>
+            <div class="col-md-3 form-group">
+                <label>Đường dẫn file</label>
+                <input type="text" class="form-control" name="file_path" placeholder="/documents/ten_file.pdf" required>
+            </div>
+            <div class="col-md-2 form-group">
+                <label>Định dạng</label>
+                <input type="text" class="form-control" name="file_type" placeholder="pdf/docx">
+            </div>
+            <div class="col-12 form-group">
+                <label>Mô tả</label>
+                <textarea class="form-control" name="description" rows="3"></textarea>
+            </div>
+            <div class="col-12">
+                <button class="btn btn-success" type="submit">
+                    <i class="fas fa-upload"></i> Thêm biểu mẫu
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Danh sách biểu mẫu</h3>
+    </div>
+    <div class="card-body table-responsive p-0">
+        <table class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>Mã</th>
+                    <th>Đợt</th>
+                    <th>Tiêu đề</th>
+                    <th>Định dạng</th>
+                    <th>Người đăng</th>
+                    <th>Lượt tải</th>
+                    <th>Ngày tạo</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for document in documents %}
+                <tr>
+                    <td>{{ document.document_id }}</td>
+                    <td>{{ document.period_id or '---' }}</td>
+                    <td>
+                        <div>{{ document.title }}</div>
+                        {% if document.description %}
+                        <small class="text-muted">{{ document.description }}</small>
+                        {% endif %}
+                    </td>
+                    <td>{{ document.file_type or '---' }}</td>
+                    <td>{{ document.uploader_id }} ({{ document.uploader_type }})</td>
+                    <td>{{ document.download_count }}</td>
+                    <td>{{ document.created_date }}</td>
+                    <td>
+                        <a href="{{ document.file_path }}" class="btn btn-info btn-sm" target="_blank">
+                            <i class="fas fa-link"></i> Mở
+                        </a>
+                        <form method="POST" class="d-inline" onsubmit="return confirm('Bạn chắc chắn muốn xóa biểu mẫu này?');">
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="document_id" value="{{ document.document_id }}">
+                            <button class="btn btn-danger btn-sm" type="submit">
+                                <i class="fas fa-trash"></i> Xóa
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted">Chưa có biểu mẫu nào.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

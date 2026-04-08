@@ -1,0 +1,49 @@
+{% extends 'lecturer/base.html' %}
+{% set active_page = 'registrations' %}
+{% block title %}Duyệt đăng ký | Quản lý Thực tập{% endblock %}
+{% block page_title %}Duyệt đăng ký thực tập{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Duyệt đăng ký</li>{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header"><h3 class="card-title">Danh sách đăng ký chờ duyệt</h3></div>
+    <div class="card-body table-responsive p-0">
+        <table class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>MSSV</th><th>Họ tên</th><th>Lớp</th><th>GPA</th><th>Vị trí</th><th>Doanh nghiệp</th><th>Ngày đăng ký</th><th>Ghi chú</th><th>Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reg in registrations %}
+                <tr>
+                    <td>{{ reg.student_id }}</td>
+                    <td>{{ reg.student_name }}</td>
+                    <td>{{ reg.class_name }}</td>
+                    <td>{{ reg.cpa }}</td>
+                    <td>{{ reg.position_title }}</td>
+                    <td>{{ reg.company_name }}</td>
+                    <td>{{ reg.register_date }}</td>
+                    <td>{{ reg.notes if reg.notes else 'Không có' }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('lecturer_bp.approve_registration', registration_id=reg.registration_id) }}" class="mb-2">
+                            <input type="hidden" name="student_id" value="{{ reg.student_id }}">
+                            <button type="submit" class="btn btn-sm btn-success btn-block"><i class="fas fa-check"></i> Duyệt</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('lecturer_bp.reject_registration', registration_id=reg.registration_id) }}">
+                            <div class="input-group input-group-sm">
+                                <input type="text" name="rejection_reason" class="form-control" placeholder="Lý do từ chối" required>
+                                <div class="input-group-append">
+                                    <button type="submit" class="btn btn-danger"><i class="fas fa-times"></i></button>
+                                </div>
+                            </div>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="9" class="text-center text-muted">Hiện không có đăng ký nào chờ duyệt</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
